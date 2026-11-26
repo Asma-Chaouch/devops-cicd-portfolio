@@ -1,0 +1,36 @@
+# Terraform working directories
+**/.terraform/
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+
+# Local variable files
+*.tfvars
+*.tfvars.json
+
+# Terraform plans
+*.tfplan
+tfplan
+tfplan-*
+recoveryplan
+
+# Terraform crash logs
+crash.log
+crash.*.log
+
+# Provisioning logs and state backups
+logs/
+*.log
+state-backup*.json
+
+# Credentials and private keys
+*.pem
+*.key
+kp-cicd
+kp-web
+kp-monitoring
+.aws/
+.env
+.env.*
+!.env.example
