@@ -70,16 +70,22 @@ variable "key_path_monitoring" {
 }
 
 variable "active_environment" {
-  description = "Control which application EC2 instances to provision"
+  description = "Control which application environments to provision"
   type        = set(string)
-  default     = ["blue"]
+  default     = ["web"]
+
   validation {
-      condition = alltrue([
-        for env in var.active_environment : contains(["blue", "green"], env)
-        ])
-    error_message = "Active environments must be blue, green or both."
+    condition = (
+      var.active_environment == toset(["web"]) ||
+      var.active_environment == toset(["blue"]) ||
+      var.active_environment == toset(["green"]) ||
+      var.active_environment == toset(["blue", "green"])
+    )
+
+    error_message = "Allowed configurations are web, blue, green or blue and green."
   }
 }
+
 
 variable "traffic_weight" {
   description = "Traffic distribution between Blue and Green"
@@ -94,7 +100,6 @@ variable "traffic_weight" {
     green = 0
   }
 
-  # Mathematical validation
   validation {
     condition = (
       var.traffic_weight.blue + var.traffic_weight.green == 100 &&
@@ -107,11 +112,13 @@ variable "traffic_weight" {
     error_message = "Traffic weights must be non-negative integers and sum to 100."
   }
 
-  # Infrastructure safety validation
   validation {
     condition = (
-      (var.traffic_weight.blue == 0 || contains(var.active_environment, "blue")) &&
-      (var.traffic_weight.green == 0 || contains(var.active_environment, "green"))
+      contains(var.active_environment, "web") ||
+      (
+        (var.traffic_weight.blue == 0 || contains(var.active_environment, "blue")) &&
+        (var.traffic_weight.green == 0 || contains(var.active_environment, "green"))
+      )
     )
 
     error_message = "Traffic must only be routed to active environments."

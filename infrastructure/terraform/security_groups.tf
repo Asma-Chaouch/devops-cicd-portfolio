@@ -64,6 +64,15 @@ resource "aws_vpc_security_group_ingress_rule" "web_http_rule" {
   referenced_security_group_id = aws_security_group.Sgalb.id
 }
 
+resource "aws_vpc_security_group_ingress_rule" "web_http_cicd_rule" {
+  description                  = "HTTP smoke tests from CI/CD"
+  security_group_id            = aws_security_group.Sgweb.id
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
+  referenced_security_group_id = aws_security_group.Sgcicd.id
+}
+
 resource "aws_vpc_security_group_ingress_rule" "web_node_exporter_rule" {
   description                  = "node_exporter metrics from monitoring"
   security_group_id            = aws_security_group.Sgweb.id

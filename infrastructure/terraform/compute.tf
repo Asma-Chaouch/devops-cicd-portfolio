@@ -60,7 +60,7 @@ resource "aws_key_pair" "kp-web" {
 }
 
 resource "aws_instance" "vm-web" {
-  for_each                    = var.active_environment
+  for_each                    = local.web_environments
   ami                         = data.aws_ami.ubuntu.id
   instance_type               = "t3.micro"
   subnet_id                   = local.app_subnets[each.key]
@@ -81,9 +81,14 @@ resource "aws_instance" "vm-web" {
     http_put_response_hop_limit = 1
   }
 
-  tags = {
-    Name = "${local.name_prefix}-${each.key}-web"
-  }
+  tags = merge(
+    {
+      Name = local.enable_alb ? "${local.name_prefix}-${each.key}-web" : "${local.name_prefix}-web"
+    },
+    local.enable_alb ? {
+      Deployment = each.key
+    } : {}
+  )
 
   lifecycle {
     ignore_changes = [ami]

@@ -3,10 +3,7 @@
 set -euo pipefail
 umask 077
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-
-TF_DIR="$PROJECT_DIR/infrastructure/terraform"
+source "$(dirname "${BASH_SOURCE[0]}")/common_directories.sh"
 LOG_DIR="$PROJECT_DIR/logs"
 LOG_FILE="$LOG_DIR/terraform-apply.log"
 
@@ -30,7 +27,7 @@ terraform plan -out=tfplan
 
 echo "Provisioning infrastructure..."
 
-if terraform apply -auto-approve tfplan > "$LOG_FILE" 2>&1; then
+if terraform apply tfplan > "$LOG_FILE" 2>&1; then
 
     echo "Infrastructure provisioned successfully."
 
@@ -38,6 +35,7 @@ elif grep -q "ModifyTargetGroupAttributes" "$LOG_FILE" &&
      grep -q "AccessDenied" "$LOG_FILE"; then
 
     echo "Possible KodeKloud IAM restriction detected."
+    cat "$LOG_FILE"
 
 
     echo "Backing up Terraform state..."
@@ -51,14 +49,13 @@ elif grep -q "ModifyTargetGroupAttributes" "$LOG_FILE" &&
 
         terraform untaint "$ADDRESS"
 
-        echo "$ENV Target Group recovered."
-
     done
 
     echo "Generating recovery plan..."
     terraform plan -out=recoveryplan
 
-    terraform apply -auto-approve recoveryplan
+
+    terraform apply recoveryplan
 
 else
 

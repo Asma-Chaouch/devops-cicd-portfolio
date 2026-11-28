@@ -37,17 +37,17 @@ output "public_ip_vm_web" {
 
   value = {
     for env in var.active_environment :
-    env => aws_instance.vm-web[env].public_ip
+    env => aws_instance.vm-web[env == "web" ? "blue" : env].public_ip
   }
 }
 
 output "private_ip_vm_web" {
-  description = "Private IPv4 adresses for web instances"
+  description = "Private IPv4 addresses of web instances"
+
   value = {
     for env in var.active_environment :
-    env => aws_instance.vm-web[env].private_ip
+    env => aws_instance.vm-web[env == "web" ? "blue" : env].private_ip
   }
-
 }
 
 output "private_ip_vm_monitoring" {
@@ -62,16 +62,17 @@ output "public_ip_vm_monitoring" {
 
 output "alb_dns_name" {
   description = "Public DNS name of the ALB"
-  value       = aws_lb.alb.dns_name
+  value       = local.enable_alb ? aws_lb.alb[0].dns_name : null
 }
 
 output "alb_listener_arn" {
   description = "ARN of the ALB listener"
-  value       = aws_lb_listener.alb-listener.arn
+  value       = local.enable_alb ? aws_lb_listener.alb-listener[0].arn : null
 }
 
 output "target_group_arn" {
   description = "ARNs of Blue and Green target groups"
+
   value = {
     for key, env in aws_lb_target_group.alb-tg :
     key => env.arn
