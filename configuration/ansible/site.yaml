@@ -1,0 +1,7 @@
+---
+- name: "Verify ansible connectivity"
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: "Test connectivity to managed nodes"
+      ansible.builtin.ping:
