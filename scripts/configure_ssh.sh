@@ -25,6 +25,7 @@ Host devspace-cicd
     User ubuntu
     IdentityFile ~/.ssh/devspace-cicd
     IdentitiesOnly yes
+    StrictHostKeyChecking accept-new
 
 EOF
 
@@ -42,6 +43,7 @@ Host devspace-$name
     IdentityFile ~/.ssh/devspace-web
     IdentitiesOnly yes
     ProxyJump devspace-cicd
+    StrictHostKeyChecking accept-new
 
 EOF
 
@@ -57,6 +59,7 @@ Host devspace-monitoring
     IdentityFile ~/.ssh/devspace-monitoring
     IdentitiesOnly yes
     ProxyJump devspace-cicd
+    StrictHostKeyChecking accept-new
 
 EOF
 
