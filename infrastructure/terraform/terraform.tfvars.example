@@ -1,4 +1,17 @@
 aws_region   = "us-east-1"
 project_name = "devspace"
 environment  = "lab"
-owner = "asma
+owner = "asma"
+
+my_ip = ""
+
+key_path_cicd       = "~/.ssh/cicd.pub"
+key_path_web        = "~/.ssh/web.pub"
+key_path_monitoring = "~/.ssh/monitoring.pub"
+
+active_environment = ["web"]
+
+traffic_weight = {
+  blue  = 100
+  green = 0
+}
