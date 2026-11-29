@@ -34,3 +34,6 @@ kp-monitoring
 .env
 .env.*
 !.env.example
+
+# Generated Ansible inventory
+configuration/ansible/inventory.ini

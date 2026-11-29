@@ -1,0 +1,12 @@
+---
+common_packages:
+  - curl
+  - wget
+  - git
+  - jq
+  - unzip
+  - ca-certificates
+  - htop
+  - dnsutils
+  - netcat-openbsd
+  - tree

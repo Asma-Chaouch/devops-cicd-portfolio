@@ -1,7 +1,5 @@
 ---
-- name: "Verify ansible connectivity"
+- name: Configure base system
+  become: true
   hosts: all
-  gather_facts: false
-  tasks:
-    - name: "Test connectivity to managed nodes"
-      ansible.builtin.ping:
+  roles: [common]
