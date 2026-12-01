@@ -23,13 +23,21 @@ output "route_table_id" {
 }
 
 output "public_ip_vm_cicd" {
-  description = "Public IPv4 address of vm-cicd"
-  value       = aws_instance.vm-cicd.public_ip
+  description = "Public IPv4 addresses of CI/CD instances"
+
+  value = {
+    for name, instance in aws_instance.vm-cicd :
+    name => instance.public_ip
+  }
 }
 
 output "private_ip_vm_cicd" {
-  description = "Private IPv4 address of vm-cicd"
-  value       = aws_instance.vm-cicd.private_ip
+  description = "Private IPv4 addresses of CI/CD instances"
+
+  value = {
+    for name, instance in aws_instance.vm-cicd :
+    name => instance.private_ip
+  }
 }
 
 output "public_ip_vm_web" {

@@ -9,4 +9,11 @@ locals {
   enable_alb = !contains(var.active_environment, "web")
 
   web_environments = local.enable_alb ? var.active_environment : toset(["blue"])
+
+
+  cicd_instances = {
+    cicd       = aws_security_group.Sgcicd.id
+    automation = aws_security_group.Sgautomation.id
+  }
+
 }
