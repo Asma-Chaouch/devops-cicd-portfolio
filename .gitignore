@@ -37,3 +37,5 @@ kp-monitoring
 
 # Generated Ansible inventory
 configuration/ansible/inventory.ini
+.vault_pass
+*.retry
