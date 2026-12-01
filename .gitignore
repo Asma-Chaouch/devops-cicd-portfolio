@@ -39,3 +39,4 @@ kp-monitoring
 configuration/ansible/inventory.ini
 .vault_pass
 *.retry
+configuration/ansible/vars/vault.yaml
