@@ -5,6 +5,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common_directories.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/common_outputs.sh"
 
+
 # Install Ansible and generate automation SSH key
 ssh -o HostName="$CICD_IP" devspace-cicd '
 
@@ -30,8 +31,7 @@ ssh -o HostName="$CICD_IP" devspace-cicd '
 
 
 # Retrieve Ansible public key
-ANSIBLE_PUBLIC_KEY=$(ssh -o HostName="$CICD_IP" devspace-cicd 'cat "$HOME/.ssh/devspace-ansible.pub"')
-
+ANSIBLE_PUBLIC_KEY=$(ssh devspace-cicd 'cat "$HOME/.ssh/devspace-ansible.pub"')
 
 copy_ansible_public_key() {
 
@@ -41,8 +41,8 @@ copy_ansible_public_key() {
     printf '%s\n' "$ANSIBLE_PUBLIC_KEY" | \
     ssh -i "$HOME/.ssh/$key_name" \
         -o IdentitiesOnly=yes \
-        -o ProxyCommand="ssh \
-        -o HostName=$CICD_IP -W %h:%p devspace-cicd" \
+        -o StrictHostKeyChecking=accept-new \
+        -o ProxyJump=devspace-cicd \
         ubuntu@"$ip" '
 
         set -euo pipefail
@@ -125,6 +125,15 @@ done
 echo "Configuring Monitoring instance: $MONITORING_IP"
 copy_ansible_public_key "devspace-monitoring" "$MONITORING_IP"
 register_host_key "devspace-monitoring" "$MONITORING_IP"
+
+
+# Distribute public key to Automation
+
+echo "Configuring Automation instance: $AUTOMATION_IP"
+
+copy_ansible_public_key "devspace-cicd" "$AUTOMATION_IP"
+
+register_host_key "devspace-cicd" "$AUTOMATION_IP"
 
 echo "Bootstrap completed successfully."
 

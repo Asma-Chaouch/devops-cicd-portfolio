@@ -29,6 +29,17 @@ Host devspace-cicd
 
 EOF
 
+cat >> "$SSH_CONFIG_FILE" <<EOF
+Host devspace-automation
+    HostName $AUTOMATION_IP
+    User ubuntu
+    IdentityFile ~/.ssh/devspace-cicd
+    IdentitiesOnly yes
+    ProxyJump devspace-cicd
+    StrictHostKeyChecking accept-new
+
+EOF
+
 
 # Generate dynamic Web SSH configuration
 
