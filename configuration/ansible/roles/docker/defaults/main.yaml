@@ -1,0 +1,5 @@
+---
+docker_install_compose: false
+docker_install_buildx: false
+docker_allow_non_root: false
+docker_user: ubuntu

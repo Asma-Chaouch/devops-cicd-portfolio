@@ -1,0 +1,20 @@
+services:
+  jenkins-controller:
+    image: ghcr.io/asma-chaouch/devspace-jenkins-controller:1.0.0
+    container_name: jenkins-controller
+    restart: unless-stopped
+    ports:
+      - ${CICD_PRIVATE_IP:?CICD_PRIVATE_IP is required}:8080:8080
+    environment:
+      CASC_JENKINS_CONFIG: /var/jenkins_config/jenkins.yaml
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./jenkins.yaml:/var/jenkins_config/jenkins.yaml:ro
+    secrets:
+      - JENKINS_ADMIN_PASSWORD
+volumes:
+  jenkins_home:
+secrets:
+  JENKINS_ADMIN_PASSWORD:
+    file: /opt/devspace/secrets/jenkins_admin_password

@@ -3,3 +3,13 @@
   become: true
   hosts: all
   roles: [common]
+
+- name: Configure swap
+  become: true
+  hosts: swap_hosts
+  roles: [swap]
+
+- name: "Configure Docker"
+  become: true
+  hosts: docker_hosts
+  roles: [docker]

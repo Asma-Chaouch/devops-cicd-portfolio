@@ -1,0 +1,16 @@
+jenkins:
+    numExecutors: 0
+    systemMessage:  "DevSpace CI/CD Platform - Managed by JCasC"
+    securityRealm:
+        local:
+            allowsSignup: false
+            users:
+                - id: "admin"
+                  password: "${JENKINS_ADMIN_PASSWORD}"
+    authorizationStrategy:
+        globalMatrix:
+            entries:
+                - user:
+                    name: "admin"
+                    permissions:
+                        - "Overall/Administer"

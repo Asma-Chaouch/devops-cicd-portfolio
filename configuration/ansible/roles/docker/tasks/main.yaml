@@ -1,0 +1,43 @@
+---
+- name: Install Docker Engine
+  ansible.builtin.apt:
+    name:
+      - docker.io
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+
+- name: Install Docker Compose
+  ansible.builtin.apt:
+    name:
+      - docker-compose-v2
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+  when: docker_install_compose
+
+- name: Install Docker Buildx
+  ansible.builtin.apt:
+    name:
+      - docker-buildx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+  when: docker_install_buildx
+
+- name: Ensure Docker is running and enabled at boot
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Configure Docker user permissions
+  ansible.builtin.user:
+    name: "{{ docker_user }}"
+    groups: docker
+    append: true
+    state: present
+  when: docker_allow_non_root

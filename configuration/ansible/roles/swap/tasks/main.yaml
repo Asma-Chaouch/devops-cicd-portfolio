@@ -1,0 +1,47 @@
+- name: Create a 2G swap file
+  ansible.builtin.command:
+    cmd: "fallocate -l {{ swap_size }} {{swap_file_path}}"
+    creates: "{{ swap_file_path }}"
+  register: swap_file
+
+- name: Restrict swap file permissions
+  ansible.builtin.file:
+    path: "{{ swap_file_path }}"
+    owner: root 
+    group: root
+    mode: "0600"
+
+- name: Format the file as swap
+  ansible.builtin.command: "mkswap {{ swap_file_path }}" 
+  when: swap_file.changed
+
+- name: Verify swap file signature
+  ansible.builtin.command:
+    cmd: "blkid -p -s TYPE -o value {{ swap_file_path }}"
+  register: swap_signature
+  changed_when: false
+  failed_when: >
+    swap_signature.rc != 0 or
+    swap_signature.stdout != 'swap'
+
+- name: Check active swap areas
+  ansible.builtin.command:
+    cmd: swapon --show=NAME --noheadings --raw
+  register: active_swap
+  changed_when: false
+
+- name: Enable the swap file
+  ansible.builtin.command: "swapon {{ swap_file_path }}"
+  when: swap_file_path not in active_swap.stdout_lines
+  
+- name: Make swap persistent across reboots
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    line: "{{ swap_file_path }} none swap sw 0 0"
+
+- name: Check available memory
+  ansible.builtin.command:
+    cmd: free -h
+  register: memory_status
+  changed_when: false
+

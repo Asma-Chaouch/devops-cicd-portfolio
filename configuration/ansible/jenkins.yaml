@@ -1,0 +1,8 @@
+---
+- name: Configure Jenkins Controller
+  hosts: cicd
+  become: true
+  vars_files:
+    - vars/vault.yaml
+  roles:
+    - jenkins_controller
