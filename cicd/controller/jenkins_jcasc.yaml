@@ -14,3 +14,13 @@ jenkins:
                     name: "admin"
                     permissions:
                         - "Overall/Administer"
+    nodes:
+        - permanent:
+            name: devspace-agent
+            nodeDescription: "Dedicated DevSpace automation agent"
+            numExecutors: 1
+            remoteFS: /opt/devspace/workspace
+            labelString: automation
+            mode: EXCLUSIVE
+            launcher: 
+                inbound: {}

@@ -6,11 +6,11 @@ services:
     ports:
       - ${CICD_PRIVATE_IP:?CICD_PRIVATE_IP is required}:8080:8080
     environment:
-      CASC_JENKINS_CONFIG: /var/jenkins_config/jenkins.yaml
+      CASC_JENKINS_CONFIG: /var/jenkins_config/jenkins_jcasc.yaml
       JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
     volumes:
       - jenkins_home:/var/jenkins_home
-      - ./jenkins.yaml:/var/jenkins_config/jenkins.yaml:ro
+      - ./jenkins_jcasc.yaml:/var/jenkins_config/jenkins_jcasc.yaml:ro
     secrets:
       - JENKINS_ADMIN_PASSWORD
 volumes:
