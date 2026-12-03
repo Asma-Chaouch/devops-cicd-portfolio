@@ -34,7 +34,7 @@
     mode: "0644"
   loop:
     - compose.yaml
-    - jenkins.yaml
+    - jenkins_jcasc.yaml
 
 - name: Generate Jenkins environment file
   ansible.builtin.lineinfile:
@@ -67,3 +67,18 @@
     state: present
     recreate: auto
     pull: never
+
+- name: Wait for Jenkins Controller to be ready
+  ansible.builtin.uri:
+    url: "http://{{ ansible_facts['default_ipv4']['address'] }}:8080/computer/devspace-agent/api/json"
+    method: GET
+    url_username: admin
+    url_password: "{{ jenkins_admin_password }}"
+    force_basic_auth: true
+    status_code: 200
+  register: jenkins_ready
+  until: (jenkins_ready.status | default(0)) == 200
+  retries: 60
+  delay: 5
+  changed_when: false
+  no_log: true

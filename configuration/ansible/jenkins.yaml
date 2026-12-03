@@ -5,4 +5,12 @@
   vars_files:
     - vars/vault.yaml
   roles:
-    - jenkins_controller
+    - jenkins/jenkins_controller
+
+- name: Configure Jenkins Agent
+  hosts: automation
+  become: true
+  vars_files:
+    - vars/vault.yaml
+  roles:
+    - jenkins/jenkins_agent

@@ -1,0 +1,107 @@
+---
+- name: Create Jenkins Agent deployment directory
+  ansible.builtin.file:
+    path: /opt/devspace/jenkins-agent
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Create Jenkins Agent shared workspace
+  ansible.builtin.file:
+    path: /opt/devspace/workspace
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+
+- name: Get Docker socket information
+  ansible.builtin.stat:
+    path: /var/run/docker.sock
+  register: docker_socket
+
+- name: Get Jenkins CSRF crumb
+  ansible.builtin.uri:
+    url: "http://{{ hostvars['localhost']['ansible_facts']['default_ipv4']['address'] }}:8080/crumbIssuer/api/json"
+    method: GET
+    url_username: admin
+    url_password: "{{ jenkins_admin_password }}"
+    force_basic_auth: true
+    status_code: 200
+  delegate_to: localhost
+  become: false
+  register: jenkins_crumb
+  no_log: true
+
+- name: Get Jenkins Agent secret
+  ansible.builtin.uri:
+    url: "http://{{ hostvars['localhost']['ansible_facts']['default_ipv4']['address'] }}:8080/scriptText"
+    method: POST
+    url_username: admin
+    url_password: "{{ jenkins_admin_password }}"
+    force_basic_auth: true
+    headers:
+      Jenkins-Crumb: "{{ jenkins_crumb.json.crumb }}"
+      Cookie: "{{ jenkins_crumb.cookies_string }}"
+    body_format: form-urlencoded
+    body:
+      script: 'print(jenkins.model.Jenkins.get().getComputer("devspace-agent").getJnlpMac())'
+    return_content: true
+    status_code: 200
+  delegate_to: localhost
+  become: false
+  register: secret
+  changed_when: false
+  no_log: true
+
+
+- name: Generate Jenkins Agent environment file
+  ansible.builtin.lineinfile:
+    path: /opt/devspace/jenkins-agent/.env
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
+  loop:
+    - key: JENKINS_URL
+      value: "http://{{ hostvars['localhost']['ansible_facts']['default_ipv4']['address'] }}:8080"
+
+    - key: JENKINS_AGENT_NAME
+      value: devspace-agent
+
+    - key: JENKINS_SECRET
+      value: "{{ secret.content | trim }}"
+
+    - key: JENKINS_WEB_SOCKET
+      value: "true"
+
+    - key: JENKINS_AGENT_WORKDIR
+      value: /opt/devspace/workspace
+
+    - key: DOCKER_GID
+      value: "{{ docker_socket.stat.gid }}"
+  no_log: true
+
+- name: Copy Jenkins Agent Docker Compose file
+  ansible.builtin.copy:
+    src: compose.yaml
+    dest: /opt/devspace/jenkins-agent/compose.yaml
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Authenticate to GHCR
+  community.docker.docker_login:
+    registry_url: ghcr.io
+    username: "{{ ghcr_username }}"
+    password: "{{ ghcr_read_token }}"
+  no_log: true
+
+- name: Deploy Jenkins Agent
+  community.docker.docker_compose_v2:
+    project_src: /opt/devspace/jenkins-agent
+    pull: missing
+    state: present
+  no_log: true
