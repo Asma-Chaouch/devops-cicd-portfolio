@@ -13,10 +13,15 @@ scp -r "$ANSIBLE_DIR" \
 
 # Create Jenkins role files directory
 ssh devspace-cicd \
-    'mkdir -p /home/ubuntu/devspace/ansible/roles/jenkins_controller/files/'
+    'mkdir -p /home/ubuntu/devspace/ansible/roles/jenkins_controller/files/ \
+              /home/ubuntu/devspace/ansible/roles/jenkins_agent/files/'
 
-# Synchronize Jenkins configuration files
+# Synchronize Jenkins controller configuration files
 scp "$CONTROLLER_DIR/compose.yaml" \
-    "$CONTROLLER_DIR/jenkins.yaml" \
-    devspace-cicd:/home/ubuntu/devspace/ansible/roles/jenkins_controller/files/
+    "$CONTROLLER_DIR/jenkins_jcasc.yaml" \
+    devspace-cicd:/home/ubuntu/devspace/ansible/roles/jenkins/jenkins_controller/files/
+
+# Synchronize Jenkins agent files
+scp "$AGENT_DIR/compose.yaml" \
+    devspace-cicd:/home/ubuntu/devspace/ansible/roles/jenkins/jenkins_agent/files/
     
