@@ -1,0 +1,32 @@
+services:  
+  sonarqube:
+    image: sonarqube:26.12.0.136340-community
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    networks:
+      - devspace-ci
+volumes:
+  sonarqube_data:
+    external: true
+    name: tests_sonarqube_data
+  sonarqube_extensions:
+    external: true
+    name: tests_sonarqube_extensions
+  sonarqube_logs:
+    external: true
+    name: tests_sonarqube_logs
+
+networks:
+  devspace-ci:
+    external: true
+      
