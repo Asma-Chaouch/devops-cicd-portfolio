@@ -37,6 +37,10 @@ kp-monitoring
 
 # Generated Ansible inventory
 configuration/ansible/inventory.ini
+
+
 .vault_pass
 *.retry
 configuration/ansible/vars/vault.yaml
+configuration/ansible/vars/sonar_token.yaml
+configuration/ansible/vars/sonar_token.yaml.tmp.*
