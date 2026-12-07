@@ -4,6 +4,7 @@
   become: true
   vars_files:
     - vars/vault.yaml
+    - vars/sonar_token.yaml
   roles:
     - jenkins/jenkins_controller
 

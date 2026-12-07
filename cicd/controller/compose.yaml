@@ -1,6 +1,6 @@
 services:
   jenkins-controller:
-    image: ghcr.io/asma-chaouch/devspace-jenkins-controller:1.0.0
+    image: ghcr.io/asma-chaouch/devspace-jenkins-controller:1.1.0
     container_name: jenkins-controller
     restart: unless-stopped
     ports:
@@ -8,13 +8,25 @@ services:
     environment:
       CASC_JENKINS_CONFIG: /var/jenkins_config/jenkins_jcasc.yaml
       JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
+      GHCR_USERNAME: "${GHCR_USERNAME:?GHCR_USERNAME is required}"
+      GITHUB_USERNAME: "${GITHUB_USERNAME:?GITHUB_USERNAME is required}"
     volumes:
       - jenkins_home:/var/jenkins_home
       - ./jenkins_jcasc.yaml:/var/jenkins_config/jenkins_jcasc.yaml:ro
+      - ./jobs:/var/jenkins_config/jobs:ro
     secrets:
       - JENKINS_ADMIN_PASSWORD
+      - SONAR_ANALYSIS_TOKEN
+      - GHCR_PUSH_TOKEN
+      - GITHUB_APP_READ_TOKEN
 volumes:
   jenkins_home:
 secrets:
   JENKINS_ADMIN_PASSWORD:
     file: /opt/devspace/secrets/jenkins_admin_password
+  SONAR_ANALYSIS_TOKEN:
+    file: /opt/devspace/secrets/sonar_analysis_token
+  GHCR_PUSH_TOKEN:
+    file: /opt/devspace/secrets/ghcr_push_token
+  GITHUB_APP_READ_TOKEN:
+    file: /opt/devspace/secrets/github_app_read_token

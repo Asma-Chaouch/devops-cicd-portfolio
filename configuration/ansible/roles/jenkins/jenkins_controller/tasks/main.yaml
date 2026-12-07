@@ -7,15 +7,25 @@
     group: root
     mode: "0700"
 
-- name: Create Jenkins admin secrets
+- name: Create Jenkins CI secret files
   ansible.builtin.copy:
-    dest: /opt/devspace/secrets/jenkins_admin_password
-    content: "{{ jenkins_admin_password }}"
+    dest: "/opt/devspace/secrets/{{ item.name }}"
+    content: "{{ item.value }}"
     owner: "1000"
     group: "1000"
     mode: "0400"
-    force: false
   no_log: true
+  loop:
+    - name: jenkins_admin_password
+      value: "{{ jenkins_admin_password }}"
+    - name: sonar_analysis_token
+      value: "{{ sonar_analysis_token }}"
+    - name: ghcr_push_token
+      value: "{{ ghcr_push_token }}"
+    - name: github_app_read_token
+      value: "{{ github_app_read_token }}"
+  register: jenkins_secrets
+
 
 - name: Create Jenkins deployment directory
   ansible.builtin.file:
@@ -32,9 +42,12 @@
     owner: root
     group: root
     mode: "0644"
+    directory_mode: "0755"
   loop:
     - compose.yaml
     - jenkins_jcasc.yaml
+    - jobs/
+  register: jenkins_config
 
 - name: Generate Jenkins environment file
   ansible.builtin.lineinfile:
@@ -65,7 +78,7 @@
   community.docker.docker_compose_v2:
     project_src: /opt/devspace/jenkins-controller
     state: present
-    recreate: auto
+    recreate: "{{ 'always' if (jenkins_config.changed or jenkins_secrets.changed) else 'auto' }}"
     pull: never
 
 - name: Wait for Jenkins Controller to be ready

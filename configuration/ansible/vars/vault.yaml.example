@@ -4,3 +4,7 @@ sonarqube_admin_password: "CHANGE_ME"
 
 ghcr_username: "YOUR_GITHUB_USERNAME"
 ghcr_read_token: "YOUR_GHCR_READ_TOKEN"
+ghcr_push_token: "YOUR_GHCR_PUSH_TOKEN"
+
+github_username: "YOUR_GITHUB_USERNAME"
+github_app_read_token: "YOUR_GITHYB_APP_READ_TOKEN"

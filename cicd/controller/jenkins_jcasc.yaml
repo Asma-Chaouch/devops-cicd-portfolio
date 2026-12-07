@@ -24,3 +24,26 @@ jenkins:
             mode: EXCLUSIVE
             launcher: 
                 inbound: {}
+credentials:
+    system:
+        domainCredentials:
+            - credentials:
+                - string:
+                    scope: GLOBAL
+                    id: sonar-analysis-token
+                    description: "DevSpace SonarQube analysis token"
+                    secret: "${SONAR_ANALYSIS_TOKEN}"
+                - usernamePassword:
+                    scope: GLOBAL
+                    id: ghcr-push
+                    description: "DevSpace GHCR publication credentials"
+                    username: "${GHCR_USERNAME}"
+                    password: "${GHCR_PUSH_TOKEN}"
+                - usernamePassword:
+                    scope: GLOBAL
+                    id: github-app-read
+                    description: "DevSpace application repository read access"
+                    username: "${GITHUB_USERNAME}"
+                    password: "${GITHUB_APP_READ_TOKEN}"
+jobs:
+  - file: /var/jenkins_config/jobs/devspace-app-ci.groovy
