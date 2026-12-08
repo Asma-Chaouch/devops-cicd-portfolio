@@ -3,8 +3,16 @@ services:
     container_name: jenkins-agent
     image: ghcr.io/asma-chaouch/devspace-jenkins-agent:1.1.0
     restart: unless-stopped
+    env_file:
+      - .env
     group_add:
       - "${DOCKER_GID:?DOCKER_GID is required}"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /opt/devspace/workspace:/opt/devspace/workspace
+    networks:
+      - devspace-ci
+
+networks:
+  devspace-ci:
+    external: true

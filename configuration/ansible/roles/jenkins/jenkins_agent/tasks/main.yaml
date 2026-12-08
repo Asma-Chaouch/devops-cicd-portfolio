@@ -99,6 +99,12 @@
     password: "{{ ghcr_read_token }}"
   no_log: true
 
+- name: Create DevSpace CI network
+  community.docker.docker_network:
+    name: devspace-ci
+    driver: bridge
+    state: present
+    
 - name: Deploy Jenkins Agent
   community.docker.docker_compose_v2:
     project_src: /opt/devspace/jenkins-agent

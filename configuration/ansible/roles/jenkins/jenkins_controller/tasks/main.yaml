@@ -71,8 +71,24 @@
 
 - name: Pull Jenkins Controller image
   community.docker.docker_image_pull:
-    name: ghcr.io/asma-chaouch/devspace-jenkins-controller:1.0.0
+    name: ghcr.io/asma-chaouch/devspace-jenkins-controller:1.1.0
     pull: not_present
+
+- name: Configure Jenkins Controller environment
+  ansible.builtin.lineinfile:
+    path: /opt/devspace/jenkins-controller/.env
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
+  loop:
+    - key: GHCR_USERNAME
+      value: "{{ ghcr_username }}"
+    - key: GITHUB_USERNAME
+      value: "{{ github_username }}"
+  no_log: true
 
 - name: Deploy Jenkins Controller
   community.docker.docker_compose_v2:
@@ -92,6 +108,6 @@
   register: jenkins_ready
   until: (jenkins_ready.status | default(0)) == 200
   retries: 60
-  delay: 5
+  delay: 30
   changed_when: false
   no_log: true
