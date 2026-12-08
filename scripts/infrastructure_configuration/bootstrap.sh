@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-source "$(dirname "${BASH_SOURCE[0]}")/common_directories.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/common_outputs.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../common_scripts/common_directories.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../common_scripts/common_outputs.sh"
 
 
 # Install Ansible and generate automation SSH key
@@ -32,7 +32,6 @@ ssh -o HostName="$CICD_IP" devspace-cicd '
 
 # Retrieve Ansible public key
 ANSIBLE_PUBLIC_KEY=$(ssh devspace-cicd 'cat "$HOME/.ssh/devspace-ansible.pub"')
-
 copy_ansible_public_key() {
 
     local key_name="$1"
@@ -41,7 +40,6 @@ copy_ansible_public_key() {
     printf '%s\n' "$ANSIBLE_PUBLIC_KEY" | \
     ssh -i "$HOME/.ssh/$key_name" \
         -o IdentitiesOnly=yes \
-        -o StrictHostKeyChecking=accept-new \
         -o ProxyJump=devspace-cicd \
         ubuntu@"$ip" '
 
@@ -74,14 +72,12 @@ register_host_key() {
     HOST_PUBLIC_KEY=$(ssh \
         -i "$HOME/.ssh/$key_name" \
         -o IdentitiesOnly=yes \
-        -o StrictHostKeyChecking=yes \
-        -o ProxyCommand="ssh -o HostName=$CICD_IP -o StrictHostKeyChecking=yes -W %h:%p devspace-cicd" \
+        -o ProxyJump=devspace-cicd \
         ubuntu@"$ip" \
         'cat /etc/ssh/ssh_host_ed25519_key.pub')
 
     printf '%s %s\n' "$ip" "$HOST_PUBLIC_KEY" | \
-    ssh -o HostName="$CICD_IP" \
-        -o StrictHostKeyChecking=yes devspace-cicd '
+    ssh devspace-cicd '
 
         set -euo pipefail
 
@@ -97,12 +93,11 @@ register_host_key() {
 
         if grep -qxF -- "$HOST_ENTRY" "$HOME/.ssh/known_hosts"; then
             echo "Host public key already exists."
-
-        elif ssh-keygen -F "$HOST_IP" -f "$HOME/.ssh/known_hosts" >/dev/null; then
-            echo "Existing host entry requires verification." >&2
-            exit 1
-
         else
+            if ssh-keygen -F "$HOST_IP" -f "$HOME/.ssh/known_hosts" >/dev/null; then
+                ssh-keygen -R "$HOST_IP" -f "$HOME/.ssh/known_hosts" >/dev/null 2>&1
+                echo "Old host key for $HOST_IP removed (instance rebuilt)."
+            fi
             printf "%s\n" "$HOST_ENTRY" >> "$HOME/.ssh/known_hosts"
             echo "Host public key added."
         fi

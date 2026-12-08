@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 
-source "$(dirname "${BASH_SOURCE[0]}")/common_directories.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../common_scripts/common_directories.sh"
 LOG_DIR="$PROJECT_DIR/logs"
 LOG_FILE="$LOG_DIR/terraform-apply.log"
 

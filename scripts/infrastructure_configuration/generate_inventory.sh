@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-source "$(dirname "${BASH_SOURCE[0]}")/common_directories.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/common_outputs.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../common_scripts/common_directories.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../common_scripts/common_outputs.sh"
 
 
 

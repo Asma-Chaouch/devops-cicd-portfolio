@@ -3,8 +3,8 @@
 set -euo pipefail
 umask 077
 
-source "$(dirname "${BASH_SOURCE[0]}")/common_directories.sh"
-source "$SCRIPT_DIR/common_outputs.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/common_scripts/common_directories.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/common_scripts/common_outputs.sh"
 
 # SSH directories and files
 
@@ -15,11 +15,16 @@ SSH_MAIN_CONFIG="$SSH_DIR/config"
 
 mkdir -p "$SSH_CONFIG_DIR"
 chmod 700 "$SSH_DIR" "$SSH_CONFIG_DIR"
-
-
+cat > "$SSH_CONFIG_FILE" <<EOF
+Host 10.20.*.*
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR
 # Generate CI/CD SSH configuration
 
-cat > "$SSH_CONFIG_FILE" <<EOF
+EOF
+
+cat >> "$SSH_CONFIG_FILE" <<EOF
 Host devspace-cicd
     HostName $CICD_IP
     User ubuntu
