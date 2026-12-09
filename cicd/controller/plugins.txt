@@ -9,3 +9,4 @@ timestamper
 ws-cleanup
 build-timeout
 job-dsl
+github:1.47.0

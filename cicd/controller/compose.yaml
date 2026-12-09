@@ -1,6 +1,6 @@
 services:
   jenkins-controller:
-    image: ghcr.io/asma-chaouch/devspace-jenkins-controller:1.1.0
+    image: ghcr.io/asma-chaouch/devspace-jenkins-controller:1.2.0
     container_name: jenkins-controller
     restart: unless-stopped
     ports:
@@ -19,6 +19,7 @@ services:
       - SONAR_ANALYSIS_TOKEN
       - GHCR_PUSH_TOKEN
       - GITHUB_APP_READ_TOKEN
+      - GITHUB_WEBHOOK_SECRET
 volumes:
   jenkins_home:
 secrets:
@@ -30,3 +31,5 @@ secrets:
     file: /opt/devspace/secrets/ghcr_push_token
   GITHUB_APP_READ_TOKEN:
     file: /opt/devspace/secrets/github_app_read_token
+  GITHUB_WEBHOOK_SECRET:
+    file: /opt/devspace/secrets/github_webhook_secret

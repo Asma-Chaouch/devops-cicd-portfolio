@@ -45,5 +45,15 @@ credentials:
                     description: "DevSpace application repository read access"
                     username: "${GITHUB_USERNAME}"
                     password: "${GITHUB_APP_READ_TOKEN}"
+                - string:
+                    scope: GLOBAL
+                    id: "github-webhook-secret"
+                    description: "GitHub webhook HMAC signing secret"
+                    secret: "${GITHUB_WEBHOOK_SECRET}"
 jobs:
   - file: /var/jenkins_config/jobs/devspace-app-ci.groovy
+unclassified:
+    githubpluginconfig:
+        hookSecretConfigs:
+            - credentialsId: "github-webhook-secret"
+              signatureAlgorithm: "SHA256"

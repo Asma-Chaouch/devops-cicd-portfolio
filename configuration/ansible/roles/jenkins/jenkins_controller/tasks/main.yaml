@@ -24,6 +24,8 @@
       value: "{{ ghcr_push_token }}"
     - name: github_app_read_token
       value: "{{ github_app_read_token }}"
+    - name: github_webhook_secret
+      value: "{{ github_webhook_secret }}"
   register: jenkins_secrets
 
 
@@ -71,7 +73,7 @@
 
 - name: Pull Jenkins Controller image
   community.docker.docker_image_pull:
-    name: ghcr.io/asma-chaouch/devspace-jenkins-controller:1.1.0
+    name: ghcr.io/asma-chaouch/devspace-jenkins-controller:1.2.0
     pull: not_present
 
 - name: Configure Jenkins Controller environment
