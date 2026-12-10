@@ -13,3 +13,4 @@ resource "aws_vpc_security_group_ingress_rule" "alb_http_rule" {
   to_port           = 80
   cidr_ipv4         = "0.0.0.0/0"
 }
+

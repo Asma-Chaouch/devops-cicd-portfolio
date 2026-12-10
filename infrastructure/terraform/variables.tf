@@ -87,6 +87,7 @@ variable "active_environment" {
 }
 
 
+
 variable "traffic_weight" {
   description = "Traffic distribution between Blue and Green"
 
@@ -123,4 +124,15 @@ variable "traffic_weight" {
 
     error_message = "Traffic must only be routed to active environments."
   }
+}
+
+variable "enable_webhook" {
+  description = "Enable public GitHub webhook routing through ALB"
+  type = bool
+  default = false
+}
+
+variable "github_hook_cidrs" {
+  description = "GitHub webhook IPv4 ranges, from https://api.github.com/meta"
+  type        = list(string)
 }

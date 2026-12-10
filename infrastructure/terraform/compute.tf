@@ -55,9 +55,9 @@ resource "aws_instance" "vm-web" {
 
   tags = merge(
     {
-      Name = local.enable_alb ? "${local.name_prefix}-${each.key}-web" : "${local.name_prefix}-web"
+      Name = local.enable_app_routing ? "${local.name_prefix}-${each.key}-web" : "${local.name_prefix}-web"
     },
-    local.enable_alb ? {
+    local.enable_app_routing ? {
       Deployment = each.key
     } : {}
   )

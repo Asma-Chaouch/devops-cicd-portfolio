@@ -70,19 +70,24 @@ output "public_ip_vm_monitoring" {
 
 output "alb_dns_name" {
   description = "Public DNS name of the ALB"
-  value       = local.enable_alb ? aws_lb.alb[0].dns_name : null
+  value       = aws_lb.alb.dns_name
 }
 
 output "alb_listener_arn" {
   description = "ARN of the ALB listener"
-  value       = local.enable_alb ? aws_lb_listener.alb-listener[0].arn : null
+  value       = aws_lb_listener.alb-listener.arn
 }
 
 output "target_group_arn" {
   description = "ARNs of Blue and Green target groups"
 
   value = {
-    for key, env in aws_lb_target_group.alb-tg :
+    for key, env in aws_lb_target_group.alb-web-tg :
     key => env.arn
   }
+}
+
+output "github_webhook_url" {
+  description = "github webhook url"
+  value       = var.enable_webhook ? "http://${aws_lb.alb.dns_name}/github-webhook/" : null
 }

@@ -32,3 +32,12 @@ resource "aws_vpc_security_group_ingress_rule" "cicd_jenkins_rule" {
   referenced_security_group_id = aws_security_group.Sgautomation.id
 }
 
+resource "aws_vpc_security_group_ingress_rule" "jenkins_from_alb" {
+  description = "Jenkins HTTP from ALB"
+  security_group_id = aws_security_group.Sgcicd.id
+  ip_protocol = "tcp"
+  from_port = 8080
+  to_port = 8080
+  referenced_security_group_id = aws_security_group.Sgalb.id
+  
+}
