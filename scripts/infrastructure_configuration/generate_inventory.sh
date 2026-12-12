@@ -41,4 +41,7 @@ monitoring
 cicd
 automation
 monitoring
+
+[all:vars]
+alb_dns_name=${ALB_DNS}
 EOF
