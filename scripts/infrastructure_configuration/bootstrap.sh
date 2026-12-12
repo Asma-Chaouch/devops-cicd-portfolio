@@ -29,7 +29,6 @@ ssh -o HostName="$CICD_IP" devspace-cicd '
     chmod 600 "$HOME/.ssh/devspace-ansible"
 '
 
-
 # Retrieve Ansible public key
 ANSIBLE_PUBLIC_KEY=$(ssh devspace-cicd 'cat "$HOME/.ssh/devspace-ansible.pub"')
 copy_ansible_public_key() {

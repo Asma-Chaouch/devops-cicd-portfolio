@@ -12,7 +12,7 @@ resource "aws_instance" "vm-cicd" {
     volume_type           = "gp3"
     encrypted             = true
     delete_on_termination = true
-    kms_key_id = data.aws_kms_key.ebs.arn
+    kms_key_id            = data.aws_kms_key.ebs.arn
   }
 
   metadata_options {
@@ -39,12 +39,18 @@ resource "aws_instance" "vm-web" {
   key_name                    = aws_key_pair.kp-web.key_name
   associate_public_ip_address = true
 
+  user_data = <<-EOF
+    #cloud-config
+    ssh_authorized_keys:
+      - ${trimspace(file(pathexpand(var.key_path_deploy)))}
+  EOF
+
   root_block_device {
     volume_size           = 15
     volume_type           = "gp3"
     encrypted             = true
     delete_on_termination = true
-    kms_key_id = data.aws_kms_key.ebs.arn
+    kms_key_id            = data.aws_kms_key.ebs.arn
   }
 
   metadata_options {
@@ -80,7 +86,7 @@ resource "aws_instance" "vm-monitoring" {
     volume_type           = "gp3"
     encrypted             = true
     delete_on_termination = true
-    kms_key_id = data.aws_kms_key.ebs.arn
+    kms_key_id            = data.aws_kms_key.ebs.arn
   }
 
   metadata_options {

@@ -69,6 +69,11 @@ variable "key_path_monitoring" {
   type        = string
 }
 
+variable "key_path_deploy" {
+  description = "Path to the CD SSH public key"
+  type        = string
+}
+
 variable "active_environment" {
   description = "Control which application environments to provision"
   type        = set(string)
@@ -128,8 +133,8 @@ variable "traffic_weight" {
 
 variable "enable_webhook" {
   description = "Enable public GitHub webhook routing through ALB"
-  type = bool
-  default = false
+  type        = bool
+  default     = false
 }
 
 variable "github_hook_cidrs" {
