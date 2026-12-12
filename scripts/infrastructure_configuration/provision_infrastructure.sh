@@ -1,10 +1,19 @@
 #!/bin/bash
 
 # KodeKloud environment
-# The lab IAM policy denies elasticloadbalancing:ModifyTargetGroupAttributes.
-# Terraform creates the Target Groups, then fails on that call and marks them as "tainted".
-# so this script after verifying in AWS that each Target Group already matches the desired configuration,
-# this script untaints it and continues.
+#
+# The lab IAM policy denies:
+# elasticloadbalancing:ModifyTargetGroupAttributes
+#
+# Terraform creates the Target Groups, but fails when
+# modifying their attributes and marks them as tainted.
+#
+# This script verifies the actual AWS configuration,
+# safely removes the tainted markers and completes
+# infrastructure provisioning.
+#
+# No retry loop.
+
 set -euo pipefail
 umask 077
 
@@ -18,9 +27,6 @@ PLAN_FILE="$LOG_DIR/terraform.tfplan"
 PLAN_JSON="$LOG_DIR/terraform-plan.json"
 
 REGION="us-east-1"
-MAX_ATTEMPTS=4
-
-RECOVERY_MODE=0
 
 mkdir -p "$LOG_DIR"
 
@@ -31,18 +37,32 @@ export TF_IN_AUTOMATION=1
 export TF_INPUT=0
 
 
-# Detect the known KodeKloud IAM restriction
+# Check that all Terraform errors match the known IAM restriction.
 
-is_known_iam_error() {
+contains_only_known_iam_errors() {
 
     local file="$1"
 
-    [[ -f "$file" ]] &&
-        grep -q "ModifyTargetGroupAttributes" "$file" &&
-        grep -q "AccessDenied" "$file"
+    awk '
+        /^Error:/ {
+            total++
+
+            if ($0 ~ /ModifyTargetGroupAttributes/ &&
+                $0 ~ /AccessDenied/ &&
+                $0 ~ /modifying ELBv2 Target Group/) {
+
+                known++
+            }
+        }
+
+        END {
+            exit !(total > 0 && total == known)
+        }
+    ' "$file"
 }
 
 
+# Verify that the IAM error concerns this specific Target Group.
 
 has_recovery_evidence() {
 
@@ -51,8 +71,10 @@ has_recovery_evidence() {
 
     for file in "$LOG_FILE" "$RECOVERY_LOG"; do
 
-        if is_known_iam_error "$file" &&
-           grep -Fq "$arn" "$file"; then
+        if [[ -f "$file" ]] &&
+            grep -F "$arn" "$file" |
+            grep "ModifyTargetGroupAttributes" |
+            grep "AccessDenied" > /dev/null; then
 
             return 0
 
@@ -63,6 +85,22 @@ has_recovery_evidence() {
     return 1
 }
 
+
+# Preserve previous apply logs.
+
+archive_apply_log() {
+
+    if [[ -s "$LOG_FILE" ]]; then
+
+        cat "$LOG_FILE" >> "$RECOVERY_LOG"
+
+        printf '\n' >> "$RECOVERY_LOG"
+
+    fi
+}
+
+
+# Generate Terraform execution plan.
 
 generate_plan() {
 
@@ -77,20 +115,20 @@ generate_plan() {
 }
 
 
-# Verify the actual Target Group configuration in AWS
+# Detect resources marked as tainted.
 
-check_field() {
-    local label="$1" actual_path="$2" expected_path="$3"
-    local a e
+get_tainted_resources() {
 
-    a=$(jq -r "$actual_path"   <<< "$actual")
-    e=$(jq -r "$expected_path" <<< "$expected")
+    jq -c '
+        .resource_changes[]?
+        | select(.action_reason == "replace_because_tainted")
+    ' "$PLAN_JSON"
+}
 
-    if [[ "$a" != "$e" ]]; then
-        echo "ERROR: $label mismatch (expected=$e, actual=$a)"
-        return 1
-    fi
-}() {
+
+# Verify the actual Target Group configuration in AWS.
+
+verify_target_group() {
 
     local arn="$1"
     local expected="$2"
@@ -104,18 +142,22 @@ check_field() {
         --target-group-arns "$arn" \
         --output json) || return 1
 
-    # Compare the real configuration with the desired plan.
+
+    # Compare the actual configuration with the desired plan.
+
     if ! jq -e --argjson expected "$expected" '
 
         .TargetGroups[0] as $tg |
         $expected.health_check[0] as $hc |
 
         (.TargetGroups | length) == 1 and
+
         $tg.TargetGroupName == $expected.name and
         $tg.VpcId == $expected.vpc_id and
         $tg.Protocol == $expected.protocol and
         $tg.Port == $expected.port and
         $tg.TargetType == $expected.target_type and
+
         $tg.HealthCheckEnabled == $hc.enabled and
         $tg.HealthCheckProtocol == $hc.protocol and
         $tg.HealthCheckPath == $hc.path and
@@ -128,16 +170,20 @@ check_field() {
 
     ' <<< "$actual" > /dev/null; then
 
-        echo "ERROR: Target Group configuration mismatch."
+        echo "[ERROR] Target Group configuration mismatch."
+
         return 1
 
     fi
 
+
     # Verify attributes affected by ModifyTargetGroupAttributes.
+
     attributes=$(aws elbv2 describe-target-group-attributes \
         --region "$REGION" \
         --target-group-arn "$arn" \
         --output json) || return 1
+
 
     if ! jq -e --argjson expected "$expected" '
 
@@ -171,7 +217,15 @@ check_field() {
 
     ' <<< "$attributes" > /dev/null; then
 
-        echo "ERROR Target Group attributes mismatch."
+        echo "[ERROR] Target Group attributes mismatch."
+
+        echo "Actual AWS attributes:"
+
+        jq -r '
+            .Attributes[]
+            | "\(.Key) = \(.Value)"
+        ' <<< "$attributes"
+
         return 1
 
     fi
@@ -180,7 +234,7 @@ check_field() {
 }
 
 
-# Recover all verified tainted Target Groups
+# Recover all verified tainted Target Groups.
 
 recover_tainted_target_groups() {
 
@@ -192,16 +246,33 @@ recover_tainted_target_groups() {
     local backup_file
     local recovered=0
 
+
+    # Do nothing if no tainted resources exist.
+
+    if [[ -z "$tainted_resources" ]]; then
+
+        echo "No tainted resources detected."
+
+        return 0
+
+    fi
+
+
     # Verify every affected resource before modifying the state.
+
     while IFS= read -r entry; do
 
         address=$(jq -r '.address' <<< "$entry")
-        arn=$(jq -r '.change.before.arn // .change.before.id // empty' \
+
+        arn=$(jq -r \
+            '.change.before.arn // .change.before.id // empty' \
             <<< "$entry")
 
         expected=$(jq -c '.change.after' <<< "$entry")
 
+
         # Only recover Target Groups managed by DevSpace.
+
         case "$address" in
 
             aws_lb_target_group.alb-jenkins-tg|\
@@ -214,30 +285,41 @@ recover_tainted_target_groups() {
             *)
 
                 echo "[ERROR] Unsupported tainted resource: $address"
+
                 exit 1
                 ;;
 
         esac
 
+
+        # Verify that the ARN exists.
+
         if [[ -z "$arn" ]]; then
 
             echo "[ERROR] Target Group ARN not found."
+
             exit 1
 
         fi
 
+
         # Do not recover unrelated tainted resources.
+
         if ! has_recovery_evidence "$arn"; then
 
             echo "[ERROR] No matching IAM error found for $address"
+
             exit 1
 
         fi
 
-        # Automatically verify the AWS resource.
+
+        # Verify the actual AWS configuration.
+
         if ! verify_target_group "$arn" "$expected"; then
 
             echo "[ERROR] Cannot safely recover $address"
+
             exit 1
 
         fi
@@ -245,7 +327,8 @@ recover_tainted_target_groups() {
     done <<< "$tainted_resources"
 
 
-    # Back up the state before removing tainted markers.
+    # Back up Terraform state before removing tainted markers.
+
     backup_file=$(mktemp "$LOG_DIR/state-backup.XXXXXX.json")
 
     echo "Backing up Terraform state..."
@@ -256,6 +339,7 @@ recover_tainted_target_groups() {
 
 
     # Untaint only resources that passed all verification checks.
+
     while IFS= read -r entry; do
 
         address=$(jq -r '.address' <<< "$entry")
@@ -272,7 +356,7 @@ recover_tainted_target_groups() {
 }
 
 
-# Validate the recovery plan
+# Validate the recovery plan.
 
 validate_recovery_plan() {
 
@@ -282,21 +366,30 @@ validate_recovery_plan() {
 
         all(.resource_changes[]?;
 
-            # Never destroy or replace resources during recovery.
+            # Never destroy, replace or forget resources
+            # during automatic recovery.
+
             (.change.actions | index("delete") | not)
+
+            and
+
+            (.change.actions | index("forget") | not)
 
             and
 
             (
                 # Existing Target Groups must not be modified.
                 # Missing Target Groups may still be created.
+
                 if .type == "aws_lb_target_group"
 
                 then
+
                     .change.actions == ["no-op"] or
                     .change.actions == ["create"]
 
                 else
+
                     true
 
                 end
@@ -328,37 +421,196 @@ validate_recovery_plan() {
 }
 
 
-# Initialize and validate Terraform
+# ============================================================
+# Main workflow
+# ============================================================
+
+
+# Initialize Terraform.
 
 echo "Initializing Terraform..."
 
 terraform init -input=false
+
+
+# Validate Terraform configuration.
 
 echo "Validating Terraform configuration..."
 
 terraform validate
 
 
-# Provision infrastructure
-
+# Generate the initial execution plan.
 
 generate_plan
 
-# Detect resources that Terraform plans to replace
-TAINTED_RESOURCES=$(jq -c '
-    .resource_changes[]
-    | select(.action_reason == "replace_because_tainted")
-' "$PLAN_JSON")
+
+# Detect previously tainted resources.
+
+TAINTED_RESOURCES=$(get_tainted_resources)
 
 
-# Recover existing tainted resources before applying.
-recover_tainted_target_groups "$TAINTED_RESOURCES"
+# Recover previously tainted Target Groups if necessary.
 
-# Untaint changes the state, so the previous plan
-generate_plan
+if [[ -n "$TAINTED_RESOURCES" ]]; then
+
+    echo "Starting existing Target Group recovery..."
+
+    recover_tainted_target_groups "$TAINTED_RESOURCES"
+
+
+    # Untaint modifies the state.
+    # Generate a new execution plan.
+
+    generate_plan
+
+    validate_recovery_plan
+
+else
+
+    echo "No existing tainted resources detected."
+
+fi
+
+
+# Preserve previous apply logs.
+
+archive_apply_log
+
+
+# Initial Terraform apply.
 
 echo "Applying Terraform plan..."
 
-terraform apply "$PLAN_FILE" > "$CURRENT_LOG" 2>&1
+if terraform apply \
+    -input=false \
+    -no-color \
+    "$PLAN_FILE" 2>&1 | tee "$LOG_FILE"; then
 
-echo "Infrastructure provisioned successfully!"
+    echo "Infrastructure provisioned successfully!"
+
+    exit 0
+
+else
+
+    APPLY_STATUS=$?
+
+fi
+
+
+# Stop if the failure is unrelated to the known IAM restriction.
+
+if ! contains_only_known_iam_errors "$LOG_FILE"; then
+
+    echo "[ERROR] Unexpected Terraform apply failure."
+
+    echo "[INFO] Check the apply log: $LOG_FILE"
+
+    exit "$APPLY_STATUS"
+
+fi
+
+
+# ============================================================
+# Automatic Target Group recovery
+# ============================================================
+
+echo "[INFO] Known KodeKloud IAM restriction detected."
+
+echo "[INFO] Starting automatic Target Group recovery..."
+
+
+# Generate a fresh plan after the failed apply.
+
+generate_plan
+
+
+# Detect newly tainted resources.
+
+TAINTED_RESOURCES=$(get_tainted_resources)
+
+
+# Stop if no tainted resources were found.
+
+if [[ -z "$TAINTED_RESOURCES" ]]; then
+
+    echo "[ERROR] IAM restriction detected but no tainted resources found."
+
+    exit 1
+
+fi
+
+
+# Verify that every tainted resource is associated with
+# the current apply failure.
+
+while IFS= read -r entry; do
+
+    arn=$(jq -r \
+        '.change.before.arn // .change.before.id // empty' \
+        <<< "$entry")
+
+    if [[ -z "$arn" ]] ||
+        ! grep -F "$arn" "$LOG_FILE" |
+          grep "ModifyTargetGroupAttributes" |
+          grep "AccessDenied" > /dev/null; then
+
+        echo "[ERROR] No matching IAM error in current apply log."
+
+        exit 1
+
+    fi
+
+done <<< "$TAINTED_RESOURCES"
+
+
+# Verify AWS resources, back up state and remove tainted markers.
+
+recover_tainted_target_groups "$TAINTED_RESOURCES"
+
+
+# Generate a new execution plan after modifying the state.
+
+generate_plan
+
+
+# Ensure the recovery plan is safe.
+
+validate_recovery_plan
+
+
+# Preserve IAM error evidence before the final apply.
+
+archive_apply_log
+
+
+# ============================================================
+# Final Terraform apply
+# ============================================================
+
+echo "[INFO] Target Group recovery completed."
+
+echo "[INFO] Applying recovery plan..."
+
+if terraform apply \
+    -input=false \
+    -no-color \
+    "$PLAN_FILE" 2>&1 | tee "$LOG_FILE"; then
+
+    echo "Infrastructure provisioned successfully!"
+
+    exit 0
+
+else
+
+    APPLY_STATUS=$?
+
+    echo "[ERROR] Recovery apply failed."
+
+    echo "[INFO] No additional recovery attempt will be performed."
+
+    echo "[INFO] Check the apply log: $LOG_FILE"
+
+    exit "$APPLY_STATUS"
+
+fi
