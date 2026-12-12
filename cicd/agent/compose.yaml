@@ -1,7 +1,7 @@
 services:
   jenkins-agent:
     container_name: jenkins-agent
-    image: ghcr.io/asma-chaouch/devspace-jenkins-agent:1.1.0
+    image: ghcr.io/asma-chaouch/devspace-jenkins-agent:1.2.0
     restart: unless-stopped
     env_file:
       - .env
@@ -10,6 +10,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /opt/devspace/workspace:/opt/devspace/workspace
+      - /opt/devspace/jenkins-agent/ssh:/opt/devspace/ssh:ro
+      - /opt/devspace/jenkins-agent/inventory:/opt/devspace/inventory:ro
+      -  /opt/devspace/jenkins-agent/vault:/opt/devspace/vault:ro
     networks:
       - devspace-ci
 

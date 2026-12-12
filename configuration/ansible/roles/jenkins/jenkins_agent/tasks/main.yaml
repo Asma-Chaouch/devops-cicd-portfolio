@@ -1,4 +1,20 @@
 ---
+- name: Create Jenkins Agent SSH directory
+  ansible.builtin.file:
+    path: /opt/devspace/jenkins-agent/ssh
+    state: directory
+    owner: root
+    group: "1000"
+    mode: "0750"
+
+- name: Copy SSH known_hosts file to Jenkins Agent host
+  ansible.builtin.copy:
+    src: /home/ubuntu/.ssh/known_hosts
+    dest: /opt/devspace/jenkins-agent/ssh/known_hosts
+    owner: root
+    group: "1000"
+    mode: "0640"
+
 - name: Create Jenkins Agent deployment directory
   ansible.builtin.file:
     path: /opt/devspace/jenkins-agent
@@ -104,10 +120,45 @@
     name: devspace-ci
     driver: bridge
     state: present
-    
+
+- name: Create Jenkins Agent inventory directory
+  ansible.builtin.file:
+    path: /opt/devspace/jenkins-agent/inventory
+    state: directory
+    owner: root
+    group: "1000"
+    mode: "0750"
+
+- name: "Copy Ansible inventory to Jenkins Agent host"
+  ansible.builtin.copy:
+    src: "{{ inventory_file }}"
+    dest: /opt/devspace/jenkins-agent/inventory/inventory.ini
+    owner: root
+    group: "1000"
+    mode: "0640"
+
+- name: Create Jenkins Agent Vault directory
+  ansible.builtin.file:
+    path: /opt/devspace/jenkins-agent/vault
+    state: directory
+    owner: root
+    group: "1000"
+    mode: "0750"
+
+- name: Copy encrypted Ansible Vault to Jenkins Agent host
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/vars/vault.yaml"
+    dest: /opt/devspace/jenkins-agent/vault/vault.yaml
+    owner: root
+    group: "1000"
+    mode: "0640"
+    decrypt: false
+  no_log: true
+  
 - name: Deploy Jenkins Agent
   community.docker.docker_compose_v2:
     project_src: /opt/devspace/jenkins-agent
     pull: missing
     state: present
   no_log: true
+
