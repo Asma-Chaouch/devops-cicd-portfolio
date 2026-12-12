@@ -50,6 +50,25 @@ credentials:
                     id: "github-webhook-secret"
                     description: "GitHub webhook HMAC signing secret"
                     secret: "${GITHUB_WEBHOOK_SECRET}"
+                - basicSSHUserPrivateKey:
+                    scope: GLOBAL
+                    id: "devspace-deploy-ssh"
+                    description: "DevSpace SSH credentials for application deployment"
+                    username: "ubuntu"
+                    privateKeySource:
+                        directEntry:
+                            privateKey: "${DEPLOYMENT_SSH_PRIVATE_KEY}"
+                - usernamePassword:
+                    scope: GLOBAL
+                    id: github_infra_read_token
+                    description: "DevSpace infrastructure repository read access"
+                    username: "${GITHUB_USERNAME}"
+                    password: "${GITHUB_INFRA_READ_TOKEN}"
+                - string:
+                    scope: GLOBAL
+                    id: "ansible-vault-password"
+                    description: "Ansible Vault password for application deployment"
+                    secret: "${ANSIBLE_VAULT_PASSWORD}"
 jobs:
   - file: /var/jenkins_config/jobs/devspace-app-ci.groovy
 unclassified:

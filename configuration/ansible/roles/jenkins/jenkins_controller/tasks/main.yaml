@@ -7,6 +7,13 @@
     group: root
     mode: "0700"
 
+- name: Validate Ansible Vault password
+  ansible.builtin.assert:
+    that:
+      - lookup('ansible.builtin.env', 'DEVSPACE_VAULT_PASSWORD') | length > 0
+    fail_msg: "DEVSPACE_VAULT_PASSWORD environment variable is missing or empty."
+  no_log: true
+
 - name: Create Jenkins CI secret files
   ansible.builtin.copy:
     dest: "/opt/devspace/secrets/{{ item.name }}"
@@ -26,6 +33,12 @@
       value: "{{ github_app_read_token }}"
     - name: github_webhook_secret
       value: "{{ github_webhook_secret }}"
+    - name: deployment_ssh_private_key
+      value: "{{ deployment_ssh_private_key }}"
+    - name: github_infra_read_token
+      value: "{{ github_infra_read_token }}"
+    - name: ansible_vault_password
+      value: "{{ lookup('ansible.builtin.env', 'DEVSPACE_VAULT_PASSWORD') }}"
   register: jenkins_secrets
 
 
@@ -71,11 +84,6 @@
     state: present
   no_log: true
 
-- name: Pull Jenkins Controller image
-  community.docker.docker_image_pull:
-    name: ghcr.io/asma-chaouch/devspace-jenkins-controller:1.2.0
-    pull: not_present
-
 - name: Configure Jenkins Controller environment
   ansible.builtin.lineinfile:
     path: /opt/devspace/jenkins-controller/.env
@@ -97,7 +105,7 @@
     project_src: /opt/devspace/jenkins-controller
     state: present
     recreate: "{{ 'always' if (jenkins_config.changed or jenkins_secrets.changed) else 'auto' }}"
-    pull: never
+    pull: missing
 
 - name: Wait for Jenkins Controller to be ready
   ansible.builtin.uri:

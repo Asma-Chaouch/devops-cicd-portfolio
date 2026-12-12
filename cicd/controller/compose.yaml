@@ -20,6 +20,9 @@ services:
       - GHCR_PUSH_TOKEN
       - GITHUB_APP_READ_TOKEN
       - GITHUB_WEBHOOK_SECRET
+      - DEPLOYMENT_SSH_PRIVATE_KEY
+      - GITHUB_INFRA_READ_TOKEN
+      - ANSIBLE_VAULT_PASSWORD
 volumes:
   jenkins_home:
 secrets:
@@ -33,3 +36,9 @@ secrets:
     file: /opt/devspace/secrets/github_app_read_token
   GITHUB_WEBHOOK_SECRET:
     file: /opt/devspace/secrets/github_webhook_secret
+  DEPLOYMENT_SSH_PRIVATE_KEY:
+    file: /opt/devspace/secrets/deployment_ssh_private_key
+  GITHUB_INFRA_READ_TOKEN:
+    file: /opt/devspace/secrets/github_infra_read_token
+  ANSIBLE_VAULT_PASSWORD:
+    file: /opt/devspace/secrets/ansible_vault_password

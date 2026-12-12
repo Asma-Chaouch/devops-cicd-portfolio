@@ -8,6 +8,8 @@ ssh -t \
     devspace-cicd '
 
     set -euo pipefail
+    set +x
+    umask 077
 
     if [ -d "$HOME/devspace/ansible" ]; then
         cd "$HOME/devspace/ansible"
@@ -30,9 +32,42 @@ ssh -t \
 
     ansible-playbook site.yaml
 
+
+    # Request Ansible Vault password.
+
+    read -rsp "Ansible Vault password: " DEVSPACE_VAULT_PASSWORD
+    echo
+
+    if [[ -z "$DEVSPACE_VAULT_PASSWORD" ]]; then
+        echo "ERROR: Ansible Vault password cannot be empty" >&2
+        exit 1
+    fi
+
+    export DEVSPACE_VAULT_PASSWORD
+
+
+    # Create a temporary Vault password file.
+
+    VAULT_PASSWORD_FILE=$(mktemp)
+
+    cleanup() {
+        rm -f -- "$VAULT_PASSWORD_FILE"
+        unset DEVSPACE_VAULT_PASSWORD
+    }
+
+    trap cleanup EXIT
+
+    chmod 600 "$VAULT_PASSWORD_FILE"
+
+    printf "%s\n" "$DEVSPACE_VAULT_PASSWORD" > "$VAULT_PASSWORD_FILE"
+
+
+    # Deploy Jenkins platform.
+
     echo "Deploying Jenkins platform..."
 
-    ansible-playbook jenkins.yaml --ask-vault-pass
+    ansible-playbook jenkins.yaml \
+        --vault-password-file "$VAULT_PASSWORD_FILE"
 
     echo "Platform deployment completed"
 
