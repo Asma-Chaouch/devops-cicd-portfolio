@@ -1,0 +1,43 @@
+---
+- name: Validate deployment configuration
+  ansible.builtin.assert:
+    that:
+      - app_image_tag is defined
+      - app_image_tag is not none
+      - app_image_tag | string | trim | length > 0
+      - app_image_tag != 'latest'
+    fail_msg: "A valid application image tag must be provided. The latest tag is not allowed."
+
+- name: Authenticate to GHCR
+  community.docker.docker_login:
+    registry_url: ghcr.io
+    username: "{{ ghcr_username }}"
+    password: "{{ ghcr_read_token }}"
+  no_log: true
+
+- name: Pull devspace app image
+  community.docker.docker_image_pull:
+    name: "{{ app_image }}:{{ app_image_tag }}"
+    pull: always
+
+- name: Deploy DevSpace application
+  community.docker.docker_container:
+    name: "{{ app_container_name }}"
+    image: "{{ app_image }}:{{ app_image_tag }}"
+    state: started
+    restart_policy: "{{ app_restart_policy }}"
+    ports:
+      - "{{ app_host_port }}:{{ app_container_port }}"
+    pull: never
+
+- name: Validate DevSpace application health
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ app_host_port }}{{ app_health_path }}"
+    method: GET
+    status_code: 200
+    timeout: 5
+  register: application_ready
+  until: (application_ready.status | default(0)) == 200
+  retries: 10
+  delay: 5
+  changed_when: false

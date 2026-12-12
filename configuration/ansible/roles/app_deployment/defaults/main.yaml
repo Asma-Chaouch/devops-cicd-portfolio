@@ -1,0 +1,7 @@
+app_image: ghcr.io/asma-chaouch/devspace-app
+app_image_tag:
+app_container_name: devspace-app
+app_host_port: 80
+app_container_port: 80
+app_restart_policy: unless-stopped
+app_health_path: /health

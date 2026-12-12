@@ -1,0 +1,7 @@
+---
+- name: Deploy devspace app
+  become: true
+  hosts: web
+  vars_files:
+    - "{{ deployment_vault_file | default(playbook_dir ~ '/vars/vault.yaml') }}"
+  roles: [app_deployment]
