@@ -35,7 +35,7 @@ resource "aws_lb_target_group" "alb-web-tg" {
 }
 
 resource "aws_lb_target_group_attachment" "alb-web-tga" {
-  for_each         = local.active_app_environments
+  for_each         = local.web_environments
   target_group_arn = aws_lb_target_group.alb-web-tg[each.key].arn
   target_id        = aws_instance.vm-web[each.key].id
   port             = 80
@@ -74,34 +74,16 @@ resource "aws_lb_listener" "alb-listener" {
   protocol          = "HTTP"
 
   default_action {
-    type = local.enable_app_routing ? "forward" : "fixed-response"
+    type = "forward"
 
-    dynamic "forward" {
-      for_each = local.enable_app_routing ? [1] : []
+    forward {
+      dynamic "target_group" {
+        for_each = local.app_traffic_weights
 
-      content {
-        dynamic "target_group" {
-          for_each = {
-            for env, weight in var.traffic_weight :
-            env => weight
-            if contains(local.active_app_environments, env)
-          }
-
-          content {
-            arn    = aws_lb_target_group.alb-web-tg[target_group.key].arn
-            weight = target_group.value
-          }
+        content {
+          arn    = aws_lb_target_group.alb-web-tg[target_group.key].arn
+          weight = target_group.value
         }
-      }
-    }
-
-    dynamic "fixed_response" {
-      for_each = local.enable_app_routing ? [] : [1]
-
-      content {
-        content_type = "text/plain"
-        message_body = "Application routing disabled"
-        status_code  = "404"
       }
     }
   }
@@ -148,9 +130,9 @@ resource "aws_lb_listener_rule" "github-webhook-reject" {
     type = "fixed-response"
 
     fixed_response {
-        content_type = "text/plain"
-        message_body = "Forbidden"
-        status_code  = "403"
+      content_type = "text/plain"
+      message_body = "Forbidden"
+      status_code  = "403"
     }
   }
 

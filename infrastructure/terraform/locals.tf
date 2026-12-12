@@ -15,8 +15,10 @@ locals {
   # Application EC2 instances to provision
   web_environments = local.enable_app_routing ? var.active_environment : toset(["blue"])
 
-  # Environments attached to the ALB
-  active_app_environments = local.enable_app_routing ? var.active_environment : toset([])
+  app_traffic_weights = local.enable_app_routing ? tomap({
+    blue = 100
+  }) : var.traffic_weight
+
 
   cicd_instances = {
     cicd       = aws_security_group.Sgcicd.id
