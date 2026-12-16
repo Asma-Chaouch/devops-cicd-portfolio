@@ -1,4 +1,13 @@
 ---
+- name: Wait for instances to be ready
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Wait for SSH connection
+      ansible.builtin.wait_for_connection:
+        timeout: 120
+        sleep: 5
+
 - name: Configure base system
   become: true
   hosts: all

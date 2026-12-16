@@ -1,27 +1,3 @@
-output "vpc_id" {
-  description = "VPC ID"
-  value       = aws_vpc.devspace_vpc.id
-}
-
-output "subnets_ids" {
-  description = "Map of public subnet IDs"
-
-  value = {
-    for key, subnet in aws_subnet.devspace_subnet :
-    key => subnet.id
-  }
-}
-
-output "internet_gateway_id" {
-  description = "Internet Gateway ID"
-  value       = aws_internet_gateway.devspace_igw.id
-}
-
-output "route_table_id" {
-  description = "Route Table ID"
-  value       = aws_route_table.devspace_rt.id
-}
-
 output "public_ip_vm_cicd" {
   description = "Public IPv4 addresses of CI/CD instances"
 
@@ -44,8 +20,8 @@ output "public_ip_vm_web" {
   description = "Public IPv4 addresses of web instances"
 
   value = {
-    for env in var.active_environment :
-    env => aws_instance.vm-web[env == "web" ? "blue" : env].public_ip
+    for name, instance in aws_instance.vm-web :
+    name => instance.public_ip
   }
 }
 
@@ -53,8 +29,8 @@ output "private_ip_vm_web" {
   description = "Private IPv4 addresses of web instances"
 
   value = {
-    for env in var.active_environment :
-    env => aws_instance.vm-web[env == "web" ? "blue" : env].private_ip
+    for name, instance in aws_instance.vm-web :
+    name => instance.private_ip
   }
 }
 
@@ -66,6 +42,15 @@ output "private_ip_vm_monitoring" {
 output "public_ip_vm_monitoring" {
   description = "Monitoring server public IP"
   value       = aws_instance.vm-monitoring.public_ip
+}
+
+output "web_instance_ids" {
+  description = "IDs of application EC2 instances"
+
+  value = {
+    for name, instance in aws_instance.vm-web :
+    name => instance.id
+  }
 }
 
 output "alb_dns_name" {
@@ -89,5 +74,15 @@ output "target_group_arn" {
 
 output "github_webhook_url" {
   description = "github webhook url"
-  value       = var.enable_webhook ? "http://${aws_lb.alb.dns_name}/github-webhook/" : null
+  value       = "http://${aws_lb.alb.dns_name}/github-webhook/"
+}
+
+output "deployment_config" {
+  description = "Last applied application deployment configuration"
+
+  value = {
+    provisioned_instances  = var.provisioned_instances
+    target_group_instances = var.target_group_instances
+    traffic_weight         = var.traffic_weight
+  }
 }

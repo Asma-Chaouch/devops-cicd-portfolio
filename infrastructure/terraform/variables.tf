@@ -74,24 +74,49 @@ variable "key_path_deploy" {
   type        = string
 }
 
-variable "active_environment" {
-  description = "Control which application environments to provision"
+
+variable "provisioned_instances" {
+  description = "Application EC2 instances to provision"
   type        = set(string)
-  default     = ["web"]
+  default     = ["web_instance_a"]
 
   validation {
     condition = (
-      var.active_environment == toset(["web"]) ||
-      var.active_environment == toset(["blue"]) ||
-      var.active_environment == toset(["green"]) ||
-      var.active_environment == toset(["blue", "green"])
+      var.provisioned_instances == toset(["web_instance_a"]) ||
+      var.provisioned_instances == toset(["web_instance_b"]) ||
+      var.provisioned_instances == toset(["web_instance_a", "web_instance_b"])
     )
 
-    error_message = "Allowed configurations are web, blue, green or blue and green."
+    error_message = "Allowed configurations are web_instance_a, web_instance_b, or both."
   }
 }
 
+variable "target_group_instances" {
+  description = "Mapping of target groups to application EC2 instances"
+  type        = map(string)
 
+  default = {
+    blue = "web_instance_a"
+  }
+
+  validation {
+    condition = alltrue([
+      for tg in keys(var.target_group_instances) :
+      contains(["blue", "green"], tg)
+    ])
+
+    error_message = "Allowed target groups are blue and green."
+  }
+
+  validation {
+    condition = alltrue([
+      for instance in values(var.target_group_instances) :
+      contains(var.provisioned_instances, instance)
+    ])
+
+    error_message = "Target groups must reference provisioned instances."
+  }
+}
 
 variable "traffic_weight" {
   description = "Traffic distribution between Blue and Green"
@@ -120,21 +145,14 @@ variable "traffic_weight" {
 
   validation {
     condition = (
-      contains(var.active_environment, "web") ||
-      (
-        (var.traffic_weight.blue == 0 || contains(var.active_environment, "blue")) &&
-        (var.traffic_weight.green == 0 || contains(var.active_environment, "green"))
-      )
+      (var.traffic_weight.blue == 0 ||
+        contains(keys(var.target_group_instances), "blue")) &&
+      (var.traffic_weight.green == 0 ||
+        contains(keys(var.target_group_instances), "green"))
     )
 
-    error_message = "Traffic must only be routed to active environments."
+    error_message = "Traffic must only be routed to target groups with registered instances."
   }
-}
-
-variable "enable_webhook" {
-  description = "Enable public GitHub webhook routing through ALB"
-  type        = bool
-  default     = false
 }
 
 variable "github_hook_cidrs" {

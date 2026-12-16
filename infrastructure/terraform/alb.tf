@@ -1,8 +1,15 @@
+
 resource "aws_lb" "alb" {
   name               = "${local.name_prefix}-alb"
   load_balancer_type = "application"
-  subnets            = [aws_subnet.devspace_subnet["web_subnet"].id, aws_subnet.devspace_subnet["web_green_subnet"].id, aws_subnet.devspace_subnet["cicd"].id]
-  security_groups    = [aws_security_group.Sgalb.id]
+
+  subnets = [
+    aws_subnet.devspace_subnet["web_subnet"].id,
+    aws_subnet.devspace_subnet["web_green_subnet"].id,
+    aws_subnet.devspace_subnet["cicd"].id
+  ]
+
+  security_groups = [aws_security_group.Sgalb.id]
 
   tags = {
     Environment = var.environment
@@ -21,6 +28,7 @@ resource "aws_lb_target_group" "alb-web-tg" {
   protocol    = "HTTP"
   port        = 80
 
+
   health_check {
     enabled             = true
     path                = "/health"
@@ -34,10 +42,11 @@ resource "aws_lb_target_group" "alb-web-tg" {
   }
 }
 
+
 resource "aws_lb_target_group_attachment" "alb-web-tga" {
-  for_each         = local.web_environments
+  for_each         = var.target_group_instances
   target_group_arn = aws_lb_target_group.alb-web-tg[each.key].arn
-  target_id        = aws_instance.vm-web[each.key].id
+  target_id        = aws_instance.vm-web[each.value].id
   port             = 80
 }
 
@@ -62,11 +71,13 @@ resource "aws_lb_target_group" "alb-jenkins-tg" {
   }
 }
 
+
 resource "aws_lb_target_group_attachment" "alb-jenkins-tga" {
   target_group_arn = aws_lb_target_group.alb-jenkins-tg.arn
   target_id        = aws_instance.vm-cicd["cicd"].id
   port             = 8080
 }
+
 
 resource "aws_lb_listener" "alb-listener" {
   load_balancer_arn = aws_lb.alb.arn
@@ -78,7 +89,7 @@ resource "aws_lb_listener" "alb-listener" {
 
     forward {
       dynamic "target_group" {
-        for_each = local.app_traffic_weights
+        for_each = var.traffic_weight
 
         content {
           arn    = aws_lb_target_group.alb-web-tg[target_group.key].arn
@@ -89,11 +100,12 @@ resource "aws_lb_listener" "alb-listener" {
   }
 }
 
+
 resource "aws_lb_listener_rule" "github-webhook" {
-  for_each = var.enable_webhook ? {
+  for_each = {
     for index, cidrs in local.github_webhook_ip_groups :
     index => cidrs
-  } : {}
+  }
 
   listener_arn = aws_lb_listener.alb-listener.arn
   priority     = 10 + tonumber(each.key)
@@ -121,6 +133,7 @@ resource "aws_lb_listener_rule" "github-webhook" {
     }
   }
 }
+
 
 resource "aws_lb_listener_rule" "github-webhook-reject" {
   listener_arn = aws_lb_listener.alb-listener.arn

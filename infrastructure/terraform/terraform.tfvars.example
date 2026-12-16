@@ -10,7 +10,11 @@ key_path_web        = "~/.ssh/web.pub"
 key_path_monitoring = "~/.ssh/monitoring.pub"
 key_path_deploy = "~/.ssh/deploy.pub"
 
-active_environment = ["web"]
+provisioned_instances = ["web_instance_a"]
+
+target_group_instances = {
+  blue = "web_instance_a"
+}
 
 traffic_weight = {
   blue  = 100
@@ -25,4 +29,4 @@ github_hook_cidrs = ["9.234.106.48/28",
                     "140.82.112.0/20",
                     "143.55.64.0/20"]
 
-enable_webhook = true
+

@@ -27,6 +27,8 @@ state-backup*.json
 # Credentials and private keys
 *.pem
 *.key
+*.pub
+keys/
 kp-cicd
 kp-web
 kp-monitoring

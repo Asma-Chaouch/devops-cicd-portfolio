@@ -6,8 +6,6 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 source "$PROJECT_DIR/scripts/common_scripts/common_directories.sh"
 
-APP_CI_DIR="$SCRIPT_DIR/application_ci_configuration"
-
 function run_step() {
     local MESSAGE="$1"
     shift

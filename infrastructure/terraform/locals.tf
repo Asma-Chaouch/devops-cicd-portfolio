@@ -2,23 +2,11 @@ locals {
   name_prefix = "${var.project_name}-${var.environment}"
 
   app_subnets = {
-    blue  = aws_subnet.devspace_subnet["web_subnet"].id
-    green = aws_subnet.devspace_subnet["web_green_subnet"].id
+    web_instance_a = aws_subnet.devspace_subnet["web_subnet"].id
+    web_instance_b = aws_subnet.devspace_subnet["web_green_subnet"].id
   }
 
-  # Permanent application Target Groups
   app_target_group_environments = toset(["blue", "green"])
-
-  # Enable application routing in Blue/Green modes
-  enable_app_routing = !contains(var.active_environment, "web")
-
-  # Application EC2 instances to provision
-  web_environments = local.enable_app_routing ? var.active_environment : toset(["blue"])
-
-  app_traffic_weights = local.enable_app_routing ? tomap({
-    blue = 100
-  }) : var.traffic_weight
-
 
   cicd_instances = {
     cicd       = aws_security_group.Sgcicd.id

@@ -31,7 +31,7 @@ resource "aws_instance" "vm-cicd" {
 }
 
 resource "aws_instance" "vm-web" {
-  for_each                    = local.web_environments
+  for_each                    = var.provisioned_instances
   ami                         = data.aws_ami.ubuntu.id
   instance_type               = "t3.micro"
   subnet_id                   = local.app_subnets[each.key]
@@ -58,15 +58,9 @@ resource "aws_instance" "vm-web" {
     http_tokens                 = "required"
     http_put_response_hop_limit = 1
   }
-
-  tags = merge(
-    {
-      Name = local.enable_app_routing ? "${local.name_prefix}-${each.key}-web" : "${local.name_prefix}-web"
-    },
-    local.enable_app_routing ? {
-      Deployment = each.key
-    } : {}
-  )
+  tags = {
+    Name = "${local.name_prefix}-${each.key}"
+  }
 
   lifecycle {
     ignore_changes = [ami]

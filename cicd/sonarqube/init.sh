@@ -7,7 +7,7 @@ set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../" && pwd)"
 source "$PROJECT_DIR/scripts/common_scripts/common_directories.sh"
 
-source "$PROJECT_DIR/scripts/application_ci_configuration/sonarqube_cleanup.sh"
+source "$APP_CI_DIR/sonarqube_cleanup.sh"
 SECRET_VARS+=(SONAR_ADMIN_PASSWORD)   # Register secrets for cleanup
 
 
