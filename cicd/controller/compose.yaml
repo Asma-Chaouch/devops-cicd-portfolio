@@ -23,6 +23,8 @@ services:
       - DEPLOYMENT_SSH_PRIVATE_KEY
       - GITHUB_INFRA_READ_TOKEN
       - ANSIBLE_VAULT_PASSWORD
+      - source: TERRAFORM_PUBLIC_KEYS
+        target: terraform-public-keys.tar.gz
 volumes:
   jenkins_home:
 secrets:
@@ -42,3 +44,5 @@ secrets:
     file: /opt/devspace/secrets/github_infra_read_token
   ANSIBLE_VAULT_PASSWORD:
     file: /opt/devspace/secrets/ansible_vault_password
+  TERRAFORM_PUBLIC_KEYS:
+    file: /opt/devspace/secrets/terraform-public-keys.tar.gz

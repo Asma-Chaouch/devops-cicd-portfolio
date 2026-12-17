@@ -69,6 +69,17 @@ credentials:
                     id: "ansible-vault-password"
                     description: "Ansible Vault password for application deployment"
                     secret: "${ANSIBLE_VAULT_PASSWORD}"
+                - file:
+                    scope: GLOBAL
+                    id: "terraform-public-keys"
+                    fileName: "terraform-public-keys.tar.gz"
+                    secretBytes: "${readFileBase64:/run/secrets/terraform-public-keys.tar.gz}"
+
+                - file:
+                    scope: GLOBAL
+                    id: "terraform-tfvars"
+                    fileName: "terraform.tfvars"
+                    secretBytes: "${readFileBase64:/run/secrets/terraform.tfvars}"
 jobs:
   - file: /var/jenkins_config/jobs/devspace-app-ci.groovy
 unclassified:

@@ -2,6 +2,16 @@ pipelineJob('devspace-app-ci') {
 
     description('DevSpace Application CI Pipeline')
 
+
+    parameters {
+        choiceParam(
+            'DEPLOYMENT_MODE',
+            ['blue_green', 'simple'],
+            'Select the application deployment strategy'
+        )
+    }
+
+
     properties {
         pipelineTriggers {
             triggers {

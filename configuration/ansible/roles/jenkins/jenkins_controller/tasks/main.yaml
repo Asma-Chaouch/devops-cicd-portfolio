@@ -41,6 +41,14 @@
       value: "{{ lookup('ansible.builtin.env', 'DEVSPACE_VAULT_PASSWORD') }}"
   register: jenkins_secrets
 
+- name: Copy Terraform public keys archive
+  ansible.builtin.copy:
+    src: "{{ lookup('ansible.builtin.env', 'HOME') }}/terraform-public-keys.tar.gz"
+    dest: /opt/devspace/secrets/terraform-public-keys.tar.gz
+    owner: "1000"
+    group: "1000"
+    mode: "0400"
+
 
 - name: Create Jenkins deployment directory
   ansible.builtin.file:
@@ -104,7 +112,7 @@
   community.docker.docker_compose_v2:
     project_src: /opt/devspace/jenkins-controller
     state: present
-    recreate: "{{ 'always' if (jenkins_config.changed or jenkins_secrets.changed) else 'auto' }}"
+    recreate: "{{ 'always' if (jenkins_config.changed or jenkins_secrets.changed or terraform_public_keys.changed) else 'auto' }}"
     pull: missing
 
 - name: Wait for Jenkins Controller to be ready
