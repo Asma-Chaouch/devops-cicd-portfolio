@@ -26,11 +26,15 @@ trap 'rm -f "$PLAN_FILE" "$PLAN_JSON"' EXIT
 # Bootstrap S3 backend
 echo "[INFO] Initializing S3 backend"
 
+
 terraform -chdir="$TF_DIR/bootstrap" init -input=false
 terraform -chdir="$TF_DIR/bootstrap" apply -input=false -auto-approve
 
 cd "$TF_DIR"
-terraform init -input=false
+ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+
+terraform init -input=false -reconfigure \
+    -backend-config="bucket=bucket-devspace-lab-${ACCOUNT_ID}"
 
 
 generate_plan() {
