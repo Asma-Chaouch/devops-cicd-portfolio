@@ -75,6 +75,12 @@ resource "aws_instance" "vm-monitoring" {
   key_name                    = aws_key_pair.kp-monitoring.key_name
   associate_public_ip_address = true
 
+  user_data = <<-EOF
+    #cloud-config
+    ssh_authorized_keys:
+      - ${trimspace(file(pathexpand(var.key_path_deploy)))}
+  EOF
+
   root_block_device {
     volume_size           = 15
     volume_type           = "gp3"
