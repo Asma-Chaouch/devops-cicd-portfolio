@@ -64,10 +64,19 @@ ssh -t \
 
     # Deploy Jenkins platform.
 
-    echo "Deploying Jenkins platform..."
+    echo "Deploying Jenkins platform"
 
     ansible-playbook jenkins.yaml \
         --vault-password-file "$VAULT_PASSWORD_FILE"
+
+    # Deploy Monitoring Stack.
+
+    echo "Deploying Monitoring Stack"
+
+    ansible-playbook monitoring.yaml \
+        --vault-password-file "$VAULT_PASSWORD_FILE"
+
+    
 
     echo "Platform deployment completed"
 

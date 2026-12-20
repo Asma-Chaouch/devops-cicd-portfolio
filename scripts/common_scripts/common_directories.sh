@@ -21,3 +21,15 @@ APP_DIR="${APP_DIR:-$HOME/devspace-app}"
 
 APP_CI_DIR="$SCRIPT_DIR/application_ci_configuration"
 INFRA_SCRIPT_DIR="$SCRIPT_DIR/infrastructure_configuration"
+
+
+MONITORING_SCRIPT_DIR="$SCRIPT_DIR/monitoring"
+MONITORING_DIR="$PROJECT_DIR/monitoring"
+
+PROMETHEUS_DIR="$MONITORING_DIR/prometheus"
+
+GRAFANA_DIR="$MONITORING_DIR/grafana"
+
+DASHBOARD_CONFIG_DIR="$GRAFANA_DIR/dashboard-src"
+DASHBOARD_DIR="$GRAFANA_DIR/dashboards"
+
