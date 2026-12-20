@@ -25,6 +25,8 @@ services:
       - ANSIBLE_VAULT_PASSWORD
       - source: TERRAFORM_PUBLIC_KEYS
         target: terraform-public-keys.tar.gz
+      - source: TERRAFORM_TFVARS
+        target: terraform.tfvars
 volumes:
   jenkins_home:
 secrets:
@@ -46,3 +48,5 @@ secrets:
     file: /opt/devspace/secrets/ansible_vault_password
   TERRAFORM_PUBLIC_KEYS:
     file: /opt/devspace/secrets/terraform-public-keys.tar.gz
+  TERRAFORM_TFVARS:
+    file: /opt/devspace/secrets/terraform.tfvars

@@ -43,12 +43,21 @@
 
 - name: Copy Terraform public keys archive
   ansible.builtin.copy:
-    src: "{{ lookup('ansible.builtin.env', 'HOME') }}/terraform-public-keys.tar.gz"
+    src: terraform-public-keys.tar.gz
     dest: /opt/devspace/secrets/terraform-public-keys.tar.gz
     owner: "1000"
     group: "1000"
     mode: "0400"
+  register: terraform_public_keys
 
+- name: Copy Terraform variables file
+  ansible.builtin.copy:
+    src: terraform.tfvars
+    dest: /opt/devspace/secrets/terraform.tfvars
+    owner: "1000"
+    group: "1000"
+    mode: "0400"
+  register: terraform_vars_file
 
 - name: Create Jenkins deployment directory
   ansible.builtin.file:
@@ -112,7 +121,7 @@
   community.docker.docker_compose_v2:
     project_src: /opt/devspace/jenkins-controller
     state: present
-    recreate: "{{ 'always' if (jenkins_config.changed or jenkins_secrets.changed or terraform_public_keys.changed) else 'auto' }}"
+    recreate: "{{ 'always' if (jenkins_config.changed or jenkins_secrets.changed or terraform_public_keys.changed or terraform_vars_file.changed) else 'auto' }}"
     pull: missing
 
 - name: Wait for Jenkins Controller to be ready
@@ -126,6 +135,6 @@
   register: jenkins_ready
   until: (jenkins_ready.status | default(0)) == 200
   retries: 60
-  delay: 30
+  delay: 60
   changed_when: false
   no_log: true
