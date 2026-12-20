@@ -1,0 +1,13 @@
+---
+- name: Deploy cAdvisor
+  community.docker.docker_container:
+    name: "{{ cadvisor_container_name }}"
+    image: "{{ cadvisor_image }}"
+    state: started
+    restart_policy: "{{ cadvisor_restart_policy }}"
+    ports:
+      - "{{ cadvisor_host_port }}:{{ cadvisor_container_port }}"
+    pull: missing
+    volumes: "{{ cadvisor_volumes }}"
+
+  

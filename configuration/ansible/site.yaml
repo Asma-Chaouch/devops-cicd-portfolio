@@ -22,3 +22,15 @@
   become: true
   hosts: docker_hosts
   roles: [docker]
+
+- name: Configure Node Exporter
+  hosts: all
+  become: true
+  roles:
+    - monitoring/node_exporter
+
+- name: Configure cAdvisor
+  hosts: web
+  become: true
+  roles:
+    - monitoring/cadvisor

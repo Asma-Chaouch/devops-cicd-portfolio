@@ -1,0 +1,11 @@
+cadvisor_image: ghcr.io/google/cadvisor:v0.61.1
+cadvisor_container_name: cadvisor
+cadvisor_host_port: 8081
+cadvisor_container_port: 8080
+cadvisor_restart_policy: unless-stopped
+cadvisor_volumes:
+  - /:/rootfs:ro
+  - /var/run:/var/run:ro
+  - /sys:/sys:ro
+  - /var/lib/docker/:/var/lib/docker:ro
+
