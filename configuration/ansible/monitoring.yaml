@@ -1,0 +1,7 @@
+- name: Monitoring Stack
+  hosts: monitoring
+  become: true
+  vars_files:
+    - vars/vault.yaml
+  roles: 
+    - monitoring/monitoring_stack

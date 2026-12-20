@@ -1,0 +1,40 @@
+{
+  "id": 5,
+  "type": "timeseries",
+  "title": "Disk Usage (%) – /",
+  "description": "Root disk space used by each server.",
+  "gridPos": {
+    "x": 0,
+    "y": 13,
+    "h": 8,
+    "w": 12
+  },
+  "targets": [
+    {
+      "refId": "A",
+      "expr": "100 * (1 - (node_filesystem_avail_bytes{job=\"node_exporter\", fstype!~\"tmpfs|overlay|squashfs\", mountpoint=\"/\"} / node_filesystem_size_bytes{job=\"node_exporter\", fstype!~\"tmpfs|overlay|squashfs\", mountpoint=\"/\"}))",
+      "legendFormat": "{{hostname}}",
+      "instant": false,
+      "range": true
+    }
+  ],
+  "fieldConfig": {
+    "defaults": {
+      "unit": "percent",
+      "max": 100,
+      "thresholds": {
+        "mode": "absolute",
+        "steps": [
+          {"color": "green", "value": null},
+          {"color": "orange", "value": 70},
+          {"color": "red", "value": 90}
+        ]
+      },
+      "custom": {
+        "thresholdsStyle": {
+          "mode": "line"
+        }
+      }
+    }
+  }
+}

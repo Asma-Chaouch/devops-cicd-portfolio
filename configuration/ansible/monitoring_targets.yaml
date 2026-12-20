@@ -1,0 +1,5 @@
+---
+- name: Configure Prometheus Targets files
+  hosts: monitoring
+  become: true
+  roles: [monitoring/targets]

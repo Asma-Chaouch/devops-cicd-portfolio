@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 30s
+storage:
+  tsdb:
+    retention:
+      time: 3d
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ["localhost:9090"]
+  - job_name: 'node_exporter'
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/node_exporter.json
+  - job_name: 'cadvisor'
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/cadvisor.json

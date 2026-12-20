@@ -1,0 +1,13 @@
+{
+  "type": "stat",
+  "fieldConfig": {
+    "defaults": {
+      "noValue": "N/A"
+    }
+  },
+  "options": {
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value_and_name"
+  }
+}

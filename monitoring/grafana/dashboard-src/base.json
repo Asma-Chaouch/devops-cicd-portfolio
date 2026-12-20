@@ -1,0 +1,15 @@
+{
+  "uid": null,
+  "title": null,
+  "tags": ["devspace"],
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "editable": false,
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": []
+}

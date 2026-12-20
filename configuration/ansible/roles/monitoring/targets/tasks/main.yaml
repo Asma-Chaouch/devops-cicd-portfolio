@@ -1,0 +1,11 @@
+---
+- name: Copy Prometheus Target Files
+  ansible.builtin.copy:
+    src: "{{ playbookdir }}/../../monitoring/prometheus/targets/{{ item }}"
+    dest: /opt/devspace/monitoring/prometheus/targets/{{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop: 
+    - node_exporter.json
+    - cadvisor.json

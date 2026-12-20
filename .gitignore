@@ -46,3 +46,8 @@ configuration/ansible/inventory.ini
 configuration/ansible/vars/vault.yaml
 configuration/ansible/vars/sonar_token.yaml
 configuration/ansible/vars/sonar_token.yaml.tmp.*
+
+#Generated Monitoring Targets
+monitoring/targets/*.json
+# Generated Grafana dashboards
+/monitoring/grafana/dashboards/*.json

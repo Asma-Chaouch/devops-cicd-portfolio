@@ -1,0 +1,33 @@
+{
+  "id": 6,
+  "type": "timeseries",
+  "title": "Network Traffic",
+  "description": "Incoming and outgoing network traffic per server.",
+  "gridPos": {
+    "x": 12,
+    "y": 13,
+    "h": 8,
+    "w": 12
+  },
+  "targets": [
+    {
+      "refId": "A",
+      "expr": "sum by (hostname) (rate(node_network_receive_bytes_total{job=\"__JOB__\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m])) * 8",
+      "legendFormat": "{{hostname}} RX",
+      "instant": false,
+      "range": true
+    },
+    {
+      "refId": "B",
+      "expr": "sum by (hostname) (rate(node_network_transmit_bytes_total{job=\"node_exporter\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m])) * 8",
+      "legendFormat": "{{hostname}} TX",
+      "instant": false,
+      "range": true
+    }
+  ],
+  "fieldConfig": {
+    "defaults": {
+      "unit": "bps"
+    }
+  }
+}

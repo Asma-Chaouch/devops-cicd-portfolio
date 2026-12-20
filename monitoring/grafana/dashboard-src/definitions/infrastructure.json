@@ -1,0 +1,13 @@
+{
+  "uid": "devspace-infrastructure",
+  "title": "DevSpace - Infrastructure Monitoring",
+  "tags": ["devspace", "infrastructure"],
+  "panels": [
+    {"template": "availability"},
+    {"template": "uptime"},
+    {"template": "cpu"},
+    {"template": "memory"},
+    {"template": "disk"},
+    {"template": "network"}
+  ]
+}

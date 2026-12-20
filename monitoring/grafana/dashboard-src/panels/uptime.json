@@ -1,0 +1,28 @@
+{
+  "id": 2,
+  "type": "stat",
+  "title": "System Uptime",
+  "description": "Time since the server last booted.",
+  "gridPos": {
+    "x": 12,
+    "y": 0,
+    "h": 5,
+    "w": 12
+  },
+  "targets": [
+    {
+      "refId": "A",
+      "expr": "time() - node_boot_time_seconds{job=\"node_exporter\"}",
+      "legendFormat": "{{hostname}}",
+      "instant": true,
+      "range": false
+    }
+  ],
+  "fieldConfig": {
+    "defaults": {
+      "unit": "s",
+      "min": 0,
+      "decimals": 0
+    }
+  }
+}

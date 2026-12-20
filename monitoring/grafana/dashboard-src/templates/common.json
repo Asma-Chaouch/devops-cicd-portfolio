@@ -1,0 +1,8 @@
+{
+  "id": null,
+  "description": null,
+  "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+  }
+}

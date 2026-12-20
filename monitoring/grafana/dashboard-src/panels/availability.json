@@ -1,0 +1,38 @@
+{
+  "id": 1,
+  "type": "stat",
+  "title": "Instance Availability",
+  "description": "Node Exporter scrape health.",
+  "gridPos": {
+    "x": 0,
+    "y": 0,
+    "h": 5,
+    "w": 12
+  },
+  "targets": [
+    {
+      "refId": "A",
+      "expr": "up{job=\"node_exporter\"}",
+      "legendFormat": "{{hostname}}",
+      "instant": true,
+      "range": false
+    }
+  ],
+  "fieldConfig": {
+    "defaults": {
+      "unit": "none",
+      "mappings": [
+        {
+          "type": "value",
+          "options": {
+            "0": {"text": "DOWN", "color": "red", "index": 0},
+            "1": {"text": "UP", "color": "green", "index": 1}
+          }
+        }
+      ]
+    }
+  },
+  "options": {
+    "colorMode": "value"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "timeseries",
+  "fieldConfig": {
+    "defaults": {
+      "min": 0,
+      "decimals": 1,
+      "color": {
+        "mode": "palette-classic"
+      },
+      "custom": {
+        "thresholdsStyle": {
+          "mode": "off"
+        }
+      }
+    }
+  },
+  "options": {
+    "legend": {
+      "showLegend": true,
+      "displayMode": "list",
+      "placement": "bottom"
+    },
+    "tooltip": {
+      "mode": "multi",
+      "sort": "none"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+---
+- name: Create Monitoring Directroy
+  ansible.builtin.file:
+    path: /opt/devspace/monitoring
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Copy Monitoring files
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/opt/devspace/monitoring/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+    directory_mode: "0755"
+  loop:
+    - compose.yaml
+    - prometheus/
+    - grafana/
+
+- name: Create secrets directory
+  ansible.builtin.file:
+    path: /opt/devspace/monitoring/secrets
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Create Grafana admin secret file
+  ansible.builtin.copy:
+    dest: "/opt/devspace/monitoring/secrets/{{ item.name }}"
+    content: "{{ item.value }}"
+    owner: "472"
+    group: "0"
+    mode: "0400"
+  no_log: true
+  loop:
+    - name: grafana_admin_password
+      value: "{{ grafana_admin_password }}"
+
+- name: Deploy Monitoring Stack
+  community.docker.docker_compose_v2:
+    project_src: /opt/devspace/monitoring
+    state: present
+    pull: missing
