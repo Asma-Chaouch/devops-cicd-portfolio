@@ -50,4 +50,5 @@ configuration/ansible/vars/sonar_token.yaml.tmp.*
 #Generated Monitoring Targets
 monitoring/targets/*.json
 # Generated Grafana dashboards
+/monitoring/grafana/dashboards/*.json
 monitoring/prometheus/targets/*.json
