@@ -20,7 +20,7 @@ ssh -o HostName="$CICD_IP" devspace-cicd '
     chmod 700 "$HOME/.ssh"
 
     if [[ ! -f "$HOME/.ssh/devspace-ansible" ]]; then
-        ssh-keygen -t ed25519 \
+        ssh-keygen -q -t ed25519 \
             -f "$HOME/.ssh/devspace-ansible" \
             -N "" \
             -C "devspace-ansible-automation"
