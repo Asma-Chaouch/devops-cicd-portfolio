@@ -53,6 +53,20 @@ output "web_instance_ids" {
   }
 }
 
+output "cicd_instance_ids" {
+  description = "IDs of CI/CD instances"
+
+  value = {
+    for name, instance in aws_instance.vm-cicd :
+    name => instance.id
+  }
+}
+
+output "monitoring_instance_id" {
+  description = "Monitoring EC2 instance ID"
+  value       = aws_instance.vm-monitoring.id
+}
+
 output "alb_dns_name" {
   description = "Public DNS name of the ALB"
   value       = aws_lb.alb.dns_name

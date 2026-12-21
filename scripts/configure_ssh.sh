@@ -6,6 +6,7 @@ umask 077
 source "$(dirname "${BASH_SOURCE[0]}")/common_scripts/common_directories.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/common_scripts/common_outputs.sh"
 
+
 # SSH directories and files
 
 SSH_DIR="$HOME/.ssh"
@@ -13,34 +14,48 @@ SSH_CONFIG_DIR="$SSH_DIR/config.d"
 SSH_CONFIG_FILE="$SSH_CONFIG_DIR/devspace.conf"
 SSH_MAIN_CONFIG="$SSH_DIR/config"
 
-mkdir -p "$SSH_CONFIG_DIR"
-chmod 700 "$SSH_DIR" "$SSH_CONFIG_DIR"
-cat > "$SSH_CONFIG_FILE" <<EOF
-Host 10.20.*.*
-    StrictHostKeyChecking no
-    UserKnownHostsFile /dev/null
-    LogLevel ERROR
+SSH_DEVSPACE_DIR="$SSH_DIR/devspace"
+KNOWN_HOSTS_FILE="$SSH_DEVSPACE_DIR/known_hosts"
+
+
+# Prepare SSH directories
+
+mkdir -p "$SSH_CONFIG_DIR" "$SSH_DEVSPACE_DIR"
+
+chmod 700 "$SSH_DIR" "$SSH_CONFIG_DIR" "$SSH_DEVSPACE_DIR"
+
+touch "$KNOWN_HOSTS_FILE"
+chmod 600 "$KNOWN_HOSTS_FILE"
+
+
 # Generate CI/CD SSH configuration
 
-EOF
-
-cat >> "$SSH_CONFIG_FILE" <<EOF
-Host devspace-cicd
+cat > "$SSH_CONFIG_FILE" <<EOF
+Host devspace-cicd $CICD_IP
     HostName $CICD_IP
     User ubuntu
     IdentityFile ~/.ssh/devspace-cicd
     IdentitiesOnly yes
+    HostKeyAlias devspace-cicd-$CICD_INSTANCE_ID
+    UserKnownHostsFile "$KNOWN_HOSTS_FILE"
+    CheckHostIP no
     StrictHostKeyChecking accept-new
 
 EOF
 
+
+# Generate Automation SSH configuration
+
 cat >> "$SSH_CONFIG_FILE" <<EOF
-Host devspace-automation
+Host devspace-automation $AUTOMATION_IP
     HostName $AUTOMATION_IP
     User ubuntu
     IdentityFile ~/.ssh/devspace-cicd
     IdentitiesOnly yes
     ProxyJump devspace-cicd
+    HostKeyAlias devspace-automation-$AUTOMATION_INSTANCE_ID
+    UserKnownHostsFile "$KNOWN_HOSTS_FILE"
+    CheckHostIP no
     StrictHostKeyChecking accept-new
 
 EOF
@@ -52,13 +67,22 @@ WEB_HOSTS=$(jq -r 'to_entries[] | "\(.key) \(.value)"' <<< "$WEB_IPS")
 
 while read -r name ip; do
 
+    [[ -n "$name" ]] || continue
+
+    instance_id=$(jq -er --arg name "$name" \
+        '.[$name] | strings | select(length > 0)' \
+        <<< "$WEB_INSTANCE_IDS")
+
     cat >> "$SSH_CONFIG_FILE" <<EOF
-Host devspace-$name
+Host devspace-$name $ip
     HostName $ip
     User ubuntu
     IdentityFile ~/.ssh/devspace-web
     IdentitiesOnly yes
     ProxyJump devspace-cicd
+    HostKeyAlias devspace-$name-$instance_id
+    UserKnownHostsFile "$KNOWN_HOSTS_FILE"
+    CheckHostIP no
     StrictHostKeyChecking accept-new
 
 EOF
@@ -69,12 +93,15 @@ done <<< "$WEB_HOSTS"
 # Generate Monitoring SSH configuration
 
 cat >> "$SSH_CONFIG_FILE" <<EOF
-Host devspace-monitoring
+Host devspace-monitoring $MONITORING_IP
     HostName $MONITORING_IP
     User ubuntu
     IdentityFile ~/.ssh/devspace-monitoring
     IdentitiesOnly yes
     ProxyJump devspace-cicd
+    HostKeyAlias devspace-monitoring-$MONITORING_INSTANCE_ID
+    UserKnownHostsFile "$KNOWN_HOSTS_FILE"
+    CheckHostIP no
     StrictHostKeyChecking accept-new
 
 EOF
