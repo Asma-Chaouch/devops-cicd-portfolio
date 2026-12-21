@@ -39,6 +39,6 @@ networks:
   devspace-monitoring:
 
 secrets:
-  grafana_admin_password:
+  GRAFANA_ADMIN_PASSWORD:
     file: ./secrets/grafana_admin_password
       
