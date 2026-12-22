@@ -9,7 +9,7 @@
         "title": "cAdvisor Availability",
         "description": "cAdvisor scrape health.",
         "gridPos": {
-          "w": 24
+          "w": 12
         }
       },
       "targetOverrides": {
@@ -26,7 +26,7 @@
         "gridPos": {
           "x": 0,
           "y": 5,
-          "w": 24
+          "w": 12
         }
       },
       "targetOverrides": {
@@ -44,7 +44,7 @@
         "gridPos": {
           "x": 0,
           "y": 10,
-          "w": 24
+          "w": 12
         },
         "fieldConfig": {
           "defaults": {
@@ -75,7 +75,7 @@
         "gridPos": {
           "x": 0,
           "y": 18,
-          "w": 24
+          "w": 12
         },
         "fieldConfig": {
           "defaults": {
@@ -108,7 +108,7 @@
         "gridPos": {
           "x": 0,
           "y": 26,
-          "w": 24
+          "w": 12
         }
       },
       "targetOverrides": {
