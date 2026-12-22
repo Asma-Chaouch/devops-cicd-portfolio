@@ -7,4 +7,14 @@ ghcr_read_token: "YOUR_GHCR_READ_TOKEN"
 ghcr_push_token: "YOUR_GHCR_PUSH_TOKEN"
 
 github_username: "YOUR_GITHUB_USERNAME"
-github_app_read_token: "YOUR_GITHYB_APP_READ_TOKEN"
+github_app_read_token: "YOUR_GITHUB_APP_READ_TOKEN"
+
+github_webhook_secret: "YOUR_GITHUB_WEBHOOK_SECRET"
+github_infra_read_token: "YOUR_GITHUB_INFRA_READ_TOKEN"
+
+deployment_ssh_private_key: |
+  -----BEGIN OPENSSH PRIVATE KEY-----
+  YOUR_PRIVATE_KEY_CONTENT
+  -----END OPENSSH PRIVATE KEY-----
+
+grafana_admin_password: "CHANGE_ME"
