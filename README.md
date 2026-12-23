@@ -51,7 +51,31 @@ The pipeline implementation is documented in the [devspace-app repository](https
 
 ## 6. Monitoring and observability
 
-Prometheus collects EC2 metrics through Node Exporter and application container metrics through cAdvisor. Grafana displays the provisioned infrastructure and container dashboards; monitoring targets are generated from Terraform outputs.
+Prometheus collects EC2 metrics through Node Exporter and container metrics through cAdvisor. Grafana dashboards display availability, uptime, CPU, memory, disk usage (EC2), and network traffic.
+
+Monitoring is dynamic: Prometheus target files are generated from Terraform outputs and automatically refreshed when a candidate instance is provisioned and after cleanup or rollback.
+
+### Monitoring results
+
+**Initial deployment:** the application and cAdvisor are monitored on `web_instance_a`.
+
+![Initial deployment — application container metrics](docs/monitoring/initial-container-dashboard.png)
+
+**Blue/Green deployment:** five EC2 targets are UP, including both web instances. Both application containers appear in the monitoring dashboard.
+
+![Blue/Green — EC2 availability and resource usage](docs/monitoring/blue-green-infrastructure-dashboard.png)
+
+![Blue/Green — metrics for both application instances](docs/monitoring/blue-green-container-dashboard.png)
+
+**Rollback test:** the candidate `web_instance_b` stops responding to cAdvisor while `web_instance_a` remains UP. [During rollback](docs/monitoring/rollback-in-progress.png). After target refresh, only the restored instance remains in the container dashboard.
+
+![After rollback — original instance monitored](docs/monitoring/after-rollback.png)
+
+**Successful deployment and cleanup:** in a separate test run, the new application instance `web_instance_b` remains monitored after the old instance is removed.
+
+![After cleanup — new instance monitored](docs/monitoring/after-successful-cleanup.png)
+
+These screenshots show monitoring target changes across real lab runs.
 
 ## 7. Repository structure
 
