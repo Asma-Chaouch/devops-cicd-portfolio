@@ -24,7 +24,7 @@
         "title": "Container Uptime",
         "description": "Time since each container started.",
         "gridPos": {
-          "x": 0,
+          "x": 12,
           "y": 5,
           "w": 12
         }
@@ -73,7 +73,7 @@
         "title": "Container Memory Usage",
         "description": "Memory usage per container.",
         "gridPos": {
-          "x": 0,
+          "x": 12,
           "y": 18,
           "w": 12
         },
